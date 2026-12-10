@@ -5,7 +5,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 
-import { listPoints, dailyRollUp, rollUp, getIdentity, getDevices } from "./api.js";
+import { listPoints, dailyRollUp, rollUp, getIdentity } from "./api.js";
 import { resolveRange, today, addDays, localMidnightIso, localTime } from "./dates.js";
 import { clean, payload, formatSleep, formatRollup, formatWorkout, dailyDate, num, round } from "./format.js";
 import { loadSecrets } from "./keychain.js";
@@ -245,7 +245,7 @@ tool(
   async ({ date, window_minutes = 15 }) => {
     const [d] = resolveRange(date, date, { defaultDays: 1 });
     const rows = await rollUp("heart-rate", localMidnightIso(d), localMidnightIso(addDays(d, 1)), window_minutes * 60);
-    return { date: d, window_minutes, points: rows.map(formatRollup).filter((r) => Object.keys(r).length > 1) };
+    return { date: d, window_minutes, points: rows.map(formatRollup).filter((r) => Object.keys(r).length > 1).sort((a, b) => (a.date < b.date ? -1 : 1)) };
   },
 );
 
@@ -279,18 +279,17 @@ tool(
 
 tool(
   "fitbit_connection_status",
-  "Checks the Fitbit / Google Health connection: whether you are signed in, token status and paired devices (with battery/last sync if available). Use when data looks missing.",
+  "Checks the Fitbit / Google Health connection (signed in, token works). Use when data looks missing.",
   {},
   async () => {
     const secrets = await loadSecrets();
     if (!secrets?.refreshToken) return { connected: false, fix: "W Terminalu: cd ~/Desktop/code/fitbit-mcp && ./fitbit setup" };
-    const r = await settle([["identity", getIdentity], ["devices", getDevices]]);
+    const r = await settle([["identity", getIdentity]]);
     return {
       connected: !r.identity?.error,
       connected_at: secrets.connectedAt,
       today: today(),
       identity: r.identity?.error ? r.identity : { healthUserId: r.identity.healthUserId },
-      devices: clean(r.devices),
     };
   },
 );

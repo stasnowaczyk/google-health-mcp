@@ -11,7 +11,7 @@ done
 if [ -z "$NODE" ]; then echo "Brak Node.js >= 20. Zainstaluj: brew install node"; exit 1; fi
 if [ ! -d node_modules ]; then "$(dirname "$NODE")/npm" install --silent || exit 1; fi
 case "${1:-setup}" in
-  setup)  exec "$NODE" src/setup.js ;;
+  setup)  exec "$NODE" src/setup.js "${@:2}" ;;
   status) exec "$NODE" src/setup.js --status ;;
   logout) exec "$NODE" src/setup.js --logout ;;
   *) echo "Użycie: ./fitbit setup | status | logout"; exit 1 ;;

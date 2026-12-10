@@ -35,7 +35,7 @@ Claude sam wybierze właściwe narzędzie. Daty możesz podawać normalnie („w
 | `fitbit_heart_rate_intraday` | Tętno w ciągu dnia w oknach (np. co 5 min) |
 | `fitbit_workouts` | Treningi zapisane przez Fitbit |
 | `fitbit_vo2max` | Cardio fitness (VO2 max) |
-| `fitbit_connection_status` | Sprawdza połączenie i urządzenia |
+| `fitbit_connection_status` | Sprawdza połączenie |
 
 ---
 
@@ -61,7 +61,7 @@ W aplikacji **Google Health / Fitbit** na telefonie upewnij się, że jesteś za
    ```
    http://localhost:8765/oauth/callback
    ```
-4. Utwórz i **pobierz plik JSON** (przycisk pobierania przy kliencie).
+4. Utwórz i **pobierz plik JSON** (przycisk pobierania przy kliencie). Plik możesz też podać od razu: `./fitbit setup ~/Downloads/client_secret_….json`
 
 ### Krok 4: połącz
 W Terminalu:

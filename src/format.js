@@ -12,7 +12,8 @@ export function clean(value) {
   if (Array.isArray(value)) return value.map(clean);
   if (value && typeof value === "object") {
     if (value.year !== undefined && value.month !== undefined) return civilToString(value);
-    if (value.date !== undefined && (value.date.year !== undefined || value.time)) return civilToString(value);
+    const isCivil = Object.keys(value).every((k) => k === "date" || k === "time");
+    if (isCivil && value.date?.year !== undefined) return civilToString(value);
     const out = {};
     for (const [k, v] of Object.entries(value)) {
       if (["name", "dataPointName", "dataSource", "startUtcOffset", "endUtcOffset", "utcOffset", "createTime", "updateTime"].includes(k)) continue;
@@ -24,7 +25,8 @@ export function clean(value) {
     }
     return out;
   }
-  return num(value);
+  const n = num(value);
+  return typeof n === "number" && !Number.isInteger(n) ? round(n, 2) : n;
 }
 
 /** The data-type payload of a reconciled data point, e.g. point.dailyRestingHeartRate. */
@@ -68,7 +70,7 @@ export function formatSleep(point, { timeline = false } = {}) {
 export function formatRollup(p) {
   const { civilStartTime, civilEndTime, startTime, endTime, ...rest } = p;
   const [key, val] = Object.entries(rest)[0] || [];
-  const date = civilToString(civilStartTime) ?? localTime(startTime);
+  const date = civilStartTime ? civilToString(civilStartTime)?.replace(/ 00:00$/, "") : localTime(startTime);
   if (!key) return { date };
   return { date, [key]: clean(val) };
 }

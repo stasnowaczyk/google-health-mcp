@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { AUTH_URL, REDIRECT_PORT, REDIRECT_URI, REVOKE_URL, SCOPES, CLAUDE_CONFIG_PATH, CLAUDE_SERVER_KEY } from "./config.js";
 import { loadSecrets, saveSecrets, deleteSecrets } from "./keychain.js";
 import { exchangeCode } from "./auth.js";
-import { getIdentity, getDevices } from "./api.js";
+import { getIdentity } from "./api.js";
 
 const SERVER_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), "server.js");
 
@@ -136,8 +136,6 @@ async function status() {
   try {
     const id = await getIdentity();
     say(c.g("✓ Połączono z Google Health") + c.d(` (od ${s.connectedAt?.slice(0, 10) || "?"}, user ${id.healthUserId || "?"})`));
-    const dev = await getDevices().catch(() => null);
-    for (const d of dev?.pairedDevices || []) say(c.d(`  • ${d.displayName || d.deviceType || d.name} ${d.batteryLevel ? `(bateria ${d.batteryLevel})` : ""}`));
   } catch (e) {
     say(c.r("✗ ") + e.message);
   }
@@ -157,7 +155,8 @@ async function setup() {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   try {
     const existing = await loadSecrets();
-    const creds = await askCredentials(rl, existing);
+    const fileArg = process.argv.slice(2).find((a) => a.endsWith(".json"));
+    const creds = (fileArg && readCredentialsFile(fileArg)) || (await askCredentials(rl, existing));
 
     const state = crypto.randomBytes(16).toString("hex");
     const url = authUrl(creds.clientId, state);
@@ -193,7 +192,7 @@ async function setup() {
   }
 }
 
-const arg = process.argv[2];
+const arg = process.argv.slice(2).find((a) => a.startsWith("--"));
 try {
   if (arg === "--status") await status();
   else if (arg === "--logout") await logout();
