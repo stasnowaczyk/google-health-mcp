@@ -101,7 +101,9 @@ A browser opens: sign in, tick every permission. The script stores tokens in the
 |---|---|
 | "access expired or was revoked" | Remote: disconnect and reconnect the connector. Local: `./health setup`. Happens every 7 days until you publish the Google app. |
 | "not linked to Google Health" | Sign in to the Fitbit / Google Health phone app with the same Google account. |
-| `redirect_uri_mismatch` | The redirect URI in Google Cloud must match exactly (Step 1.7). |
+| `redirect_uri_mismatch` | The redirect URI in Google Cloud must match exactly (Step 1.7). A newly added URI can take 5+ minutes to start working: wait and retry. |
+| Deploy fails: no `workers.dev` subdomain | New Cloudflare accounts have none yet. In the dashboard, *Workers & Pages → Create → Start with Hello World → Deploy* once (this assigns one), then delete that worker and deploy again. |
+| Google says "Your app requires verification" after publishing | Expected for health scopes. Do **not** submit for review and do **not** upload a logo (that forces verification). Personal use works as is. |
 | Missing today's data | Sync your device in the phone app. |
 | "Access denied" (remote) | Your Gmail is not in `ALLOWED_EMAILS`. |
 

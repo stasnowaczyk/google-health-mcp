@@ -81,6 +81,8 @@ Zaloguj się w przeglądarce, potem zamknij Claude Desktop przez **⌘Q** i otw�
 |---|---|
 | „access expired or was revoked” | Wersja zdalna: rozłącz i połącz connector ponownie. Wersja lokalna: `./health setup`. |
 | „not linked to Google Health” | Zaloguj się tym samym kontem Google w aplikacji na telefonie. |
-| `redirect_uri_mismatch` | Adres przekierowania w Google musi się zgadzać co do znaku. |
+| `redirect_uri_mismatch` | Adres przekierowania w Google musi się zgadzać co do znaku. Nowy adres zaczyna działać po ok. 5 minutach, więc odczekaj i spróbuj ponownie. |
+| Wdrożenie się nie udaje: brak subdomeny `workers.dev` | Nowe konto Cloudflare jej nie ma. W panelu kliknij raz *Workers & Pages → Create → Start with Hello World → Deploy*, co nada subdomenę. Potem usuń ten worker i wdróż ponownie. |
+| Google po publikacji pisze „Your app requires verification” | To normalne przy danych zdrowotnych. **Nie** wysyłaj do weryfikacji i **nie** dodawaj logo, bo logo wymusza weryfikację. Do własnego użytku wszystko działa. |
 | Brak danych z dzisiaj | Zsynchronizuj opaskę w aplikacji na telefonie. |
 | „Access denied” | Twojego Gmaila nie ma w `ALLOWED_EMAILS`. |
