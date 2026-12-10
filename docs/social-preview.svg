@@ -27,7 +27,7 @@
     <text x="80" y="248" fill="#1f2430" font-size="88" font-weight="800" letter-spacing="-2">Google Health</text>
     <text x="80" y="346" fill="#1a73e8" font-size="88" font-weight="800" letter-spacing="-2">MCP</text>
     <text x="82" y="414" fill="#3c4458" font-size="32">Your Google Health data, in Claude.</text>
-    <text x="82" y="470" fill="#6b7489" font-size="22">Free · open source · works on your phone</text>
+    <text x="82" y="470" fill="#4a5468" font-size="23" font-weight="500">Free<tspan fill="#1a73e8" dx="10" dy="0">·</tspan><tspan dx="10">Open source</tspan><tspan fill="#1a73e8" dx="10">·</tspan><tspan dx="10">Phone, web and desktop</tspan></text>
 
     <!-- watch -->
     <rect x="733" y="178" width="54" height="284" rx="20" fill="#d3dcf0"/>
