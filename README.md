@@ -1,6 +1,14 @@
 # Google Health MCP
 
+[![test](https://github.com/stasnowaczyk/google-health-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/stasnowaczyk/google-health-mcp/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
+![MCP](https://img.shields.io/badge/MCP-server-6f42c1)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white)
+
 **Unofficial** [MCP](https://modelcontextprotocol.io) server that lets Claude read your **Google Health** data: Fitbit, Pixel Watch and anything else that syncs to the Google Health app. Free, read-only, self-hosted.
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/stasnowaczyk/google-health-mcp)
 
 > 🇵🇱 Instrukcja po polsku: [docs/SETUP.pl.md](docs/SETUP.pl.md)
 
@@ -10,6 +18,80 @@ Ask Claude things like:
 - "Show my HRV and resting heart rate for the last 2 weeks."
 - "How many Active Zone Minutes did I get in November?"
 - "Plot my heart rate during yesterday's run in 5-minute windows."
+
+**Contents:** [Architecture](#architecture) · [Tools](#tools) · [Remote vs local](#two-ways-to-run-it) · [Setup](#step-1-google-cloud-needed-for-both) · [Troubleshooting](#troubleshooting) · [Privacy](#privacy-and-security) · [Development](#development)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    device["⌚ Fitbit / Pixel Watch"] -- "sync via phone app" --> api
+
+    subgraph claude["Claude · web, mobile, desktop"]
+        connector["Custom connector"]
+    end
+
+    subgraph cf["Your Cloudflare account (free tier)"]
+        worker["Worker<br/>/mcp · /authorize · /callback"]
+        kv[("KV<br/>encrypted grants")]
+    end
+
+    subgraph google["Google"]
+        oauth["OAuth 2.0<br/>your Cloud app"]
+        api["Google Health API<br/>health.googleapis.com/v4"]
+    end
+
+    connector -- "MCP over HTTP<br/>bearer token" --> worker
+    worker -- "read-only REST<br/>1 h access token" --> api
+    worker <-->|"grant + refresh token"| kv
+    worker -. "one-time sign-in" .-> oauth
+
+    subgraph mac["Local mode (optional)"]
+        desktop["Claude Desktop"] -- "stdio" --> local["Node.js server"]
+        local --- keychain[("macOS Keychain")]
+    end
+    local -- "read-only REST" --> api
+```
+
+Both modes share one runtime-agnostic core (`src/core`: API client, tool definitions, formatting). Only the transport and token storage differ.
+
+<details>
+<summary><b>Request flow</b>: connecting once, then every question</summary>
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor you as You
+    participant claude as Claude
+    participant worker as Worker
+    participant oauth as Google OAuth
+    participant api as Google Health API
+
+    Note over you,oauth: Once, when you add the connector
+    claude->>worker: Register client, open /authorize
+    worker->>you: Approval page
+    you->>oauth: Sign in, grant read-only scopes
+    oauth->>worker: /callback with authorization code
+    worker->>oauth: Exchange code for refresh token
+    worker->>worker: Check ALLOWED_EMAILS, store encrypted grant in KV
+    worker->>claude: MCP access token
+
+    Note over claude,api: Every question
+    claude->>worker: tools/call health_sleep (bearer token)
+    worker->>oauth: Refresh token → 1 h access token (cached)
+    worker->>api: GET dataTypes/sleep/dataPoints
+    api->>worker: Raw JSON
+    worker->>claude: Compact summary
+```
+
+</details>
+
+| Path | Role |
+|---|---|
+| `src/core/` | Google Health API client (retries, error hints), 11 MCP tools, response formatting, date handling |
+| `src/remote/` | Cloudflare Worker: OAuth provider, Google sign-in handler, streamable HTTP MCP endpoint |
+| `src/local/` | Claude Desktop stdio server, setup wizard, macOS Keychain storage |
+| `health` | Wrapper script for the local mode (`./health setup | status | logout`) |
 
 ## Tools
 
