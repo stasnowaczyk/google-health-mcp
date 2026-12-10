@@ -1,5 +1,6 @@
 # Google Health MCP
 
+[![Tests](https://github.com/stasnowaczyk/google-health-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/stasnowaczyk/google-health-mcp/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-server-6f42c1)
