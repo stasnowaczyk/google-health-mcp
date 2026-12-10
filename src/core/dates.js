@@ -1,6 +1,14 @@
 // Civil-date helpers (YYYY-MM-DD strings, no time zone surprises).
 
-import { TIME_ZONE } from "./config.js";
+let TIME_ZONE = "Europe/Warsaw";
+/** Time zone used for "today" and for displaying local times (IANA name). */
+export function setTimeZone(tz) {
+  if (tz) {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz }); // throws on an invalid zone
+    TIME_ZONE = tz;
+  }
+}
+export const getTimeZone = () => TIME_ZONE;
 
 const DAY = 86_400_000;
 const parse = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
@@ -43,9 +51,9 @@ export function resolveRange(start, end, { defaultDays = 7, maxDays = 366 } = {}
   const re = /^\d{4}-\d{2}-\d{2}$/;
   const e = end || today();
   const s = start || addDays(e, -(defaultDays - 1));
-  if (!re.test(s) || !re.test(e)) throw new Error("Daty podawaj w formacie YYYY-MM-DD.");
-  if (daysBetween(s, e) < 0) throw new Error("start_date musi być przed end_date.");
-  if (daysBetween(s, e) + 1 > maxDays) throw new Error(`Zakres może mieć maksymalnie ${maxDays} dni.`);
+  if (!re.test(s) || !re.test(e)) throw new Error("Dates must be in YYYY-MM-DD format.");
+  if (daysBetween(s, e) < 0) throw new Error("start_date must not be after end_date.");
+  if (daysBetween(s, e) + 1 > maxDays) throw new Error(`The range can be at most ${maxDays} days.`);
   return [s, e];
 }
 

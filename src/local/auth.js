@@ -3,13 +3,13 @@
 
 import { TOKEN_URL, REDIRECT_URI } from "./config.js";
 import { loadSecrets, saveSecrets } from "./keychain.js";
+import { AuthError } from "../core/client.js";
 
-export class AuthError extends Error {}
+export { AuthError };
 
-const NOT_SET_UP =
-  "Fitbit nie jest jeszcze połączony. W Terminalu uruchom: cd ~/Desktop/code/fitbit-mcp && ./fitbit setup";
-const EXPIRED =
-  "Dostęp do Google Health wygasł lub został cofnięty. W Terminalu uruchom ponownie: cd ~/Desktop/code/fitbit-mcp && ./fitbit setup";
+export const REAUTH_HINT = `Run "./fitbit setup" in the fitbit-mcp folder (Terminal)`;
+const NOT_SET_UP = `Fitbit is not connected yet. ${REAUTH_HINT}.`;
+const EXPIRED = `Google Health access expired or was revoked. ${REAUTH_HINT} to sign in again.`;
 
 async function postForm(params) {
   const res = await fetch(TOKEN_URL, {

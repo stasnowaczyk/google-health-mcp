@@ -16,8 +16,9 @@ import { fileURLToPath } from "node:url";
 
 import { AUTH_URL, REDIRECT_PORT, REDIRECT_URI, REVOKE_URL, SCOPES, CLAUDE_CONFIG_PATH, CLAUDE_SERVER_KEY } from "./config.js";
 import { loadSecrets, saveSecrets, deleteSecrets } from "./keychain.js";
-import { exchangeCode } from "./auth.js";
-import { getIdentity } from "./api.js";
+import { createClient } from "../core/client.js";
+import { exchangeCode, getAccessToken, REAUTH_HINT } from "./auth.js";
+const { getIdentity } = createClient({ getAccessToken, reauthHint: REAUTH_HINT });
 
 const SERVER_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), "server.js");
 
@@ -36,19 +37,19 @@ function readCredentialsFile(input) {
 
 async function askCredentials(rl, existing) {
   if (existing?.clientId) {
-    const reuse = (await rl.question(`Użyć zapisanego Client ID (${existing.clientId.slice(0, 12)}…)? [T/n] `)).trim().toLowerCase();
-    if (reuse === "" || reuse === "t" || reuse === "y") return { clientId: existing.clientId, clientSecret: existing.clientSecret };
+    const reuse = (await rl.question(`Use the saved Client ID (${existing.clientId.slice(0, 12)}…)? [Y/n] `)).trim().toLowerCase();
+    if (reuse === "" || reuse === "y" || reuse === "t") return { clientId: existing.clientId, clientSecret: existing.clientSecret };
   }
-  say(c.d("Możesz przeciągnąć tu pobrany plik JSON z Google Cloud albo wkleić Client ID."));
-  const first = (await rl.question("Plik JSON lub Client ID: ")).trim();
+  say(c.d("Drag the JSON file downloaded from Google Cloud into this window, or paste the Client ID."));
+  const first = (await rl.question("JSON file or Client ID: ")).trim();
   const fromFile = readCredentialsFile(first);
   if (fromFile) {
-    say(c.g("✓ Wczytano dane z pliku."));
+    say(c.g("✓ Credentials loaded from file."));
     return fromFile;
   }
-  if (!first.endsWith(".apps.googleusercontent.com")) throw new Error("To nie wygląda na Client ID (powinien kończyć się na .apps.googleusercontent.com).");
+  if (!first.endsWith(".apps.googleusercontent.com")) throw new Error("That does not look like a Client ID (it should end with .apps.googleusercontent.com).");
   const clientSecret = (await rl.question("Client Secret: ")).trim();
-  if (!clientSecret) throw new Error("Client Secret jest wymagany.");
+  if (!clientSecret) throw new Error("Client Secret is required.");
   return { clientId: first, clientSecret };
 }
 
@@ -67,12 +68,12 @@ function waitForCode(state) {
       const err = url.searchParams.get("error");
       const code = url.searchParams.get("code");
       if (err || !code || url.searchParams.get("state") !== state) {
-        res.writeHead(400, { "Content-Type": "text/html" }).end(page("Nie udało się połączyć", `Powód: ${err || "nieprawidłowa odpowiedź"}. Wróć do Terminala.`));
+        res.writeHead(400, { "Content-Type": "text/html" }).end(page("Could not connect", `Reason: ${err || "invalid response"}. Go back to Terminal.`));
         srv.close();
-        reject(new Error(`Logowanie przerwane: ${err || "nieprawidłowa odpowiedź"}`));
+        reject(new Error(`Sign-in aborted: ${err || "invalid response"}`));
         return;
       }
-      res.writeHead(200, { "Content-Type": "text/html" }).end(page("✅ Połączono z Fitbit", "Możesz zamknąć tę kartę i wrócić do Terminala."));
+      res.writeHead(200, { "Content-Type": "text/html" }).end(page("✅ Fitbit connected", "You can close this tab and go back to Terminal."));
       srv.close();
       resolve(code);
     };
@@ -80,7 +81,7 @@ function waitForCode(state) {
     const servers = ["127.0.0.1", "::1"].map((host) => {
       const s = http.createServer(handler);
       s.on("error", (e) => {
-        if (e.code === "EADDRINUSE") reject(new Error(`Port ${REDIRECT_PORT} jest zajęty. Zamknij inny program na tym porcie i spróbuj ponownie.`));
+        if (e.code === "EADDRINUSE") reject(new Error(`Port ${REDIRECT_PORT} is in use. Close the program using it and try again.`));
         // EADDRNOTAVAIL on ::1 just means no IPv6 loopback; IPv4 is enough.
       });
       s.listen(REDIRECT_PORT, host);
@@ -89,7 +90,7 @@ function waitForCode(state) {
     const srv = { close: () => servers.forEach((s) => s.close()) };
     setTimeout(() => {
       srv.close();
-      reject(new Error("Minęło 5 minut bez logowania. Uruchom ./fitbit setup ponownie."));
+      reject(new Error("No sign-in within 5 minutes. Run ./fitbit setup again."));
     }, 5 * 60_000).unref();
   });
 }
@@ -130,28 +131,28 @@ function registerInClaude() {
 async function status() {
   const s = await loadSecrets();
   if (!s?.refreshToken) {
-    say(c.r("✗ Nie połączono.") + " Uruchom: ./fitbit setup");
+    say(c.r("✗ Not connected.") + " Run: ./fitbit setup");
     return;
   }
   try {
     const id = await getIdentity();
-    say(c.g("✓ Połączono z Google Health") + c.d(` (od ${s.connectedAt?.slice(0, 10) || "?"}, user ${id.healthUserId || "?"})`));
+    say(c.g("✓ Connected to Google Health") + c.d(` (since ${s.connectedAt?.slice(0, 10) || "?"}, user ${id.healthUserId || "?"})`));
   } catch (e) {
     say(c.r("✗ ") + e.message);
   }
   const cfg = fs.existsSync(CLAUDE_CONFIG_PATH) ? JSON.parse(fs.readFileSync(CLAUDE_CONFIG_PATH, "utf8")) : {};
-  say(cfg.mcpServers?.[CLAUDE_SERVER_KEY] ? c.g("✓ Zarejestrowano w Claude Desktop") : c.r("✗ Brak w Claude Desktop") + " (uruchom ./fitbit setup)");
+  say(cfg.mcpServers?.[CLAUDE_SERVER_KEY] ? c.g("✓ Registered in Claude Desktop") : c.r("✗ Not in Claude Desktop") + " (run ./fitbit setup)");
 }
 
 async function logout() {
   const s = await loadSecrets();
   if (s?.refreshToken) await fetch(`${REVOKE_URL}?token=${encodeURIComponent(s.refreshToken)}`, { method: "POST" }).catch(() => {});
   await deleteSecrets();
-  say(c.g("✓ Dostęp cofnięty, tokeny usunięte z Pęku kluczy."));
+  say(c.g("✓ Access revoked, tokens removed from the Keychain."));
 }
 
 async function setup() {
-  say(c.b("\nFitbit MCP — jednorazowa konfiguracja\n"));
+  say(c.b("\nFitbit MCP — one-time setup\n"));
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   try {
     const existing = await loadSecrets();
@@ -161,10 +162,9 @@ async function setup() {
     const state = crypto.randomBytes(16).toString("hex");
     const url = authUrl(creds.clientId, state);
     const codePromise = waitForCode(state);
-    say("\nOtwieram przeglądarkę. Zaloguj się kontem Google, którego używasz w Fitbit,");
-    say("i zaznacz " + c.b("wszystkie") + " zgody. Jeśli zobaczysz „Google nie zweryfikował tej aplikacji”,");
-    say("kliknij " + c.b("Zaawansowane → Przejdź do … (niebezpieczne)") + " — to Twoja własna aplikacja.\n");
-    say(c.d(`Jeśli przeglądarka się nie otworzyła, wejdź tu:\n${url}\n`));
+    say("\nOpening your browser. Sign in with the Google account you use for Fitbit and tick " + c.b("every") + " permission.");
+    say("If you see \"Google hasn't verified this app\", click " + c.b("Advanced → Go to … (unsafe)") + ": it is your own app.\n");
+    say(c.d(`If the browser did not open, go to:\n${url}\n`));
     execFile("open", [url]);
     rl.close();
 
@@ -174,19 +174,19 @@ async function setup() {
     const missing = SCOPES.filter((s) => !granted.includes(s));
 
     await saveSecrets({ ...creds, ...tokens, connectedAt: new Date().toISOString() });
-    say(c.g("✓ Zalogowano. Tokeny zapisane bezpiecznie w Pęku kluczy (Keychain)."));
-    if (missing.length) say(c.r("! Nie zaznaczono wszystkich zgód: ") + missing.map((s) => s.split(".").slice(-2).join(".")).join(", ") + c.d(" — część danych nie będzie dostępna."));
+    say(c.g("✓ Signed in. Tokens stored securely in the macOS Keychain."));
+    if (missing.length) say(c.r("! Not every permission was granted: ") + missing.map((s) => s.split(".").slice(-2).join(".")).join(", ") + c.d(" (some data will be unavailable)"));
 
     try {
       await getIdentity();
-      say(c.g("✓ Połączenie z Google Health działa."));
+      say(c.g("✓ Google Health connection works."));
     } catch (e) {
       say(c.r("! ") + e.message);
     }
 
     registerInClaude();
-    say(c.g("✓ Dodano „fitbit” do Claude Desktop") + c.d(` (kopia starej konfiguracji: claude_desktop_config.json.bak)`));
-    say(c.b("\nGotowe! Zamknij Claude Desktop całkowicie (⌘Q) i otwórz ponownie.\n"));
+    say(c.g("✓ Added \"fitbit\" to Claude Desktop") + c.d(" (previous config backed up to claude_desktop_config.json.bak)"));
+    say(c.b("\nDone! Quit Claude Desktop completely (⌘Q) and open it again.\n"));
   } finally {
     rl.close();
   }

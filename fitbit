@@ -8,11 +8,11 @@ for n in "$(command -v node 2>/dev/null)" /usr/local/bin/node /opt/homebrew/bin/
   major=$("$n" -p 'process.versions.node.split(".")[0]' 2>/dev/null) || continue
   [ "$major" -ge 20 ] 2>/dev/null && NODE="$n" && break
 done
-if [ -z "$NODE" ]; then echo "Brak Node.js >= 20. Zainstaluj: brew install node"; exit 1; fi
+if [ -z "$NODE" ]; then echo "Node.js >= 20 not found. Install it from https://nodejs.org"; exit 1; fi
 if [ ! -d node_modules ]; then "$(dirname "$NODE")/npm" install --silent || exit 1; fi
 case "${1:-setup}" in
-  setup)  exec "$NODE" src/setup.js "${@:2}" ;;
-  status) exec "$NODE" src/setup.js --status ;;
-  logout) exec "$NODE" src/setup.js --logout ;;
-  *) echo "Użycie: ./fitbit setup | status | logout"; exit 1 ;;
+  setup)  exec "$NODE" src/local/setup.js "${@:2}" ;;
+  status) exec "$NODE" src/local/setup.js --status ;;
+  logout) exec "$NODE" src/local/setup.js --logout ;;
+  *) echo "Usage: ./fitbit setup [client_secret.json] | status | logout"; exit 1 ;;
 esac

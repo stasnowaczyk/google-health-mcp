@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDays, daysBetween, resolveRange, localMidnightIso, civilToString } from "../src/dates.js";
-import { formatSleep, formatRollup, formatWorkout } from "../src/format.js";
+import { addDays, daysBetween, resolveRange, localMidnightIso, civilToString } from "../src/core/dates.js";
+import { formatSleep, formatRollup, formatWorkout } from "../src/core/format.js";
 
 test("date helpers", () => {
   assert.equal(addDays("2026-12-31", 1), "2027-01-01");
