@@ -4,7 +4,7 @@
 #   Package settings -> Trusted publishing -> GitHub Actions,
 #   repository stasnowaczyk/google-health-mcp, workflow release.yml.
 # The MCP Registry step logs in with GitHub OIDC, no secret needed.
-# Cloudflare deploy stays manual (npm run deploy).
+# The Cloudflare Worker is deployed by deploy.yml on every merge to main.
 name: release
 
 on:

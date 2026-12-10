@@ -1,0 +1,87 @@
+# Continuous deployment of the remote server (Cloudflare Worker).
+# Every merge to main: tests -> deploy -> smoke test -> automatic rollback on failure.
+#
+# One-time setup (repo Settings -> Environments -> production -> secrets):
+#   CLOUDFLARE_API_TOKEN   token from the "Edit Cloudflare Workers" template
+#   CLOUDFLARE_ACCOUNT_ID  Cloudflare account ID
+# Optional variable WORKER_URL (defaults to the URL wrangler prints).
+# Worker secrets (GOOGLE_CLIENT_ID etc.) live in Cloudflare and are kept on deploy.
+# Forks without these secrets skip the deploy job.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "mcpb/**"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/dependabot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  deploy:
+    needs: test
+    if: github.repository == 'stasnowaczyk/google-health-mcp'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the production environment."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Remember the live version (for rollback)
+        id: before
+        run: |
+          id=$(npx wrangler deployments list --json 2>/dev/null \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const d=JSON.parse(s);const l=d[d.length-1];console.log(l.versions[0].version_id)}catch{console.log("")}})')
+          echo "version=$id" >> "$GITHUB_OUTPUT"
+          echo "Live version before deploy: ${id:-unknown}"
+
+      - name: Deploy
+        id: deploy
+        run: |
+          npx wrangler deploy --message "${GITHUB_SHA::7} ${{ github.event.head_commit.message || 'manual deploy' }}" 2>&1 | tee deploy.log
+          url="${{ vars.WORKER_URL }}"
+          [ -n "$url" ] || url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          set -e
+          expect() { code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-all-errors "$@"); echo "$code $*"; [ "$code" = "$EXP" ]; }
+          EXP=200 expect "$URL/"
+          EXP=200 expect "$URL/.well-known/oauth-authorization-server"
+          EXP=401 expect -X POST "$URL/mcp" -H 'content-type: application/json' -d '{}'
+
+      - name: Roll back on failure
+        if: failure() && steps.deploy.outcome == 'success' && steps.before.outputs.version != ''
+        run: npx wrangler rollback "${{ steps.before.outputs.version }}" --message "Smoke test failed for ${GITHUB_SHA::7}" --yes
