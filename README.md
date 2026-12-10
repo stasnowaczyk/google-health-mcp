@@ -20,7 +20,7 @@ An unofficial, self-hosted [MCP](https://modelcontextprotocol.io) server that gi
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/stasnowaczyk/google-health-mcp)
 
-<p align="center"><img src="docs/demo.svg" alt="Animated demo: Claude answers &quot;How was my week?&quot; with sleep, HRV, resting heart rate and steps from Google Health" width="640"></p>
+<p align="center"><img src="docs/demo.svg" alt="Animated demo: Claude answers &quot;How was my week?&quot; in plain text, using sleep, HRV, resting heart rate and steps from Google Health" width="640"></p>
 
 > 🇵🇱 Instrukcja po polsku: [docs/SETUP.pl.md](docs/SETUP.pl.md)
 

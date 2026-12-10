@@ -31,32 +31,19 @@
   </g>
   <g class="s a4"><text x="32" y="202" fill="#9a968f" font-size="17">Used Google Health ›</text></g>
 
-  <!-- card -->
-  <g class="s a5">
-    <rect x="32" y="226" width="656" height="164" rx="18" fill="#2a2927" stroke="#3a3835"/>
-    <g font-size="14" fill="#9a968f">
-      <text x="56" y="260">SLEEP</text><text x="216" y="260">HRV</text><text x="376" y="260">RESTING HR</text><text x="536" y="260">STEPS / DAY</text>
-    </g>
-    <g font-size="30" font-weight="700" fill="#f2f2f2">
-      <text x="56" y="300">7h 48m</text><text x="216" y="300">62 ms</text><text x="376" y="300">52 bpm</text><text x="536" y="300">6,120</text>
-    </g>
-    <g font-size="14" font-weight="600">
-      <text x="56" y="326" fill="#81c995">avg / night</text><text x="216" y="326" fill="#81c995">▲ 9% vs month</text><text x="376" y="326" fill="#81c995">▼ 3 bpm</text><text x="536" y="326" fill="#f6ae5c">▼ Mon–Wed low</text>
-    </g>
-    <!-- sleep stage bar -->
-    <rect x="56" y="348" width="608" height="14" rx="7" fill="#8ab4f8"/>
-    <rect x="56" y="348" width="140" height="14" rx="7" fill="#5b6cf0"/>
-    <rect x="300" y="348" width="120" height="14" fill="#c58af9"/>
-    <rect x="560" y="348" width="22" height="14" fill="#f28b82"/>
-    <g font-size="12" fill="#9a968f"><text x="56" y="378">Deep</text><text x="200" y="378">Light</text><text x="300" y="378">REM</text><text x="560" y="378">Awake</text></g>
-  </g>
-
   <!-- answer -->
+  <g class="s a5" font-size="19" fill="#e8e6e3">
+    <text x="32" y="252">Your recovery was strong this week. HRV averaged 62 ms,</text>
+    <text x="32" y="280">9% above your monthly baseline, and resting heart rate</text>
+    <text x="32" y="308">dropped 3 bpm to 52. You slept 7 h 48 min a night on</text>
+    <text x="32" y="336">average, with plenty of deep sleep.</text>
+  </g>
   <g class="s a6" font-size="19" fill="#e8e6e3">
-    <text x="32" y="438">Your recovery was strong this week: HRV and resting</text>
-    <text x="32" y="466">heart rate were the best they've been all month, and</text>
-    <text x="32" y="494">you slept a lot. Two weak spots: very late bedtimes,</text>
-    <text x="32" y="522">and how little you moved from Monday to Wednesday.</text>
+    <text x="32" y="380">Two weak spots:</text>
+    <text x="32" y="414">• Late bedtimes: you went to sleep after 1:00 four nights.</text>
+    <text x="32" y="446">• Low activity Monday to Wednesday: under 4,000 steps</text>
+    <text x="50" y="474">a day, then back above 8,000 from Thursday.</text>
+    <text x="32" y="518">If you want a hard workout, today is a good day for it.</text>
   </g>
   <g class="s a7"><text x="32" y="570" fill="#6f6b65" font-size="13">Illustrative data · Google Health MCP (unofficial) · github.com/stasnowaczyk/google-health-mcp</text></g>
 </svg>
