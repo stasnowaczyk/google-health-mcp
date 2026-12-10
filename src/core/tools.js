@@ -11,7 +11,7 @@ const fail = (e) => ({ isError: true, content: [{ type: "text", text: e?.message
  * @param server   McpServer instance (anything with registerTool(name, config, handler))
  * @param opts.client         createClient(...) result
  * @param opts.z              zod
- * @param opts.connectionInfo async () => extra fields for fitbit_connection_status
+ * @param opts.connectionInfo async () => extra fields for health_connection_status
  */
 export function registerTools(server, { client, z, connectionInfo = async () => ({}) }) {
   const TIME_ZONE = getTimeZone();
@@ -141,7 +141,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
   // ---------- tools ----------
 
   tool(
-    "fitbit_daily_overview",
+    "health_daily_overview",
     "One-call recovery snapshot for a day: last night's sleep (duration, stages, efficiency), HRV, resting HR, SpO2, breathing rate, steps and Active Zone Minutes, plus a 7-day baseline for HRV and resting HR. Best first call for 'how did I sleep / am I recovered / should I train hard today'.",
     { date: z.string().optional().describe(`Day to summarise, YYYY-MM-DD. Default: today (${TIME_ZONE}).`) },
     async ({ date }) => {
@@ -176,7 +176,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
   );
 
   tool(
-    "fitbit_sleep",
+    "health_sleep",
     "Sleep sessions per night: bed/wake times, time asleep, awake time, efficiency, minutes and % in light/deep/REM, awakenings. Nights are dated by the morning you woke up. Set include_timeline for the minute-by-minute stage timeline (use for 1-3 nights only).",
     { ...range, include_timeline: z.boolean().optional().describe("Include stage-by-stage timeline. Default false.") },
     async ({ start_date, end_date, include_timeline }) => {
@@ -189,7 +189,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
   );
 
   tool(
-    "fitbit_hrv",
+    "health_hrv",
     "Daily heart rate variability (RMSSD in ms, measured during sleep), deep-sleep RMSSD and non-REM heart rate. Higher than your own baseline usually means better recovery.",
     range,
     async ({ start_date, end_date }) => {
@@ -199,7 +199,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
   );
 
   tool(
-    "fitbit_resting_heart_rate",
+    "health_resting_heart_rate",
     "Daily resting heart rate (bpm). A rise of 3+ bpm above your normal can signal fatigue, illness or poor recovery.",
     range,
     async ({ start_date, end_date }) => {
@@ -209,7 +209,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
   );
 
   tool(
-    "fitbit_spo2_and_breathing",
+    "health_spo2_and_breathing",
     "Nightly blood oxygen (SpO2 average/low/high %) and breathing rate (breaths per minute during sleep).",
     range,
     async ({ start_date, end_date }) => {
@@ -219,7 +219,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
   );
 
   tool(
-    "fitbit_activity",
+    "health_activity",
     "Daily activity totals: steps, distance (km), Active Zone Minutes, active minutes and total calories.",
     range,
     async ({ start_date, end_date }) => {
@@ -229,7 +229,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
   );
 
   tool(
-    "fitbit_heart_rate_zones",
+    "health_heart_rate_zones",
     "Minutes per day in Fitbit heart-rate zones (fat burn, cardio, peak) and total Active Zone Minutes (cardio/peak count double).",
     range,
     async ({ start_date, end_date }) => {
@@ -239,7 +239,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
   );
 
   tool(
-    "fitbit_heart_rate_intraday",
+    "health_heart_rate_intraday",
     "Heart rate through one day in fixed windows (avg/min/max per window). Useful to look at a workout, a stressful day or night-time HR.",
     {
       date: z.string().optional().describe("Day, YYYY-MM-DD. Default: today."),
@@ -253,7 +253,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
   );
 
   tool(
-    "fitbit_workouts",
+    "health_workouts",
     "Workouts / exercise sessions recorded by Fitbit: type, duration, distance, average HR, calories, pace, time in HR zones, cadence.",
     range,
     async ({ start_date, end_date }) => {
@@ -264,7 +264,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
   );
 
   tool(
-    "fitbit_vo2max",
+    "health_vo2max",
     "Daily cardio fitness score (estimated VO2 max, ml/kg/min) and fitness level.",
     range,
     async ({ start_date, end_date }) => {
@@ -281,7 +281,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
   );
 
   tool(
-    "fitbit_connection_status",
+    "health_connection_status",
     "Checks the Fitbit / Google Health connection (signed in, token works). Use when data looks missing or a tool reports an auth error.",
     {},
     async () => {

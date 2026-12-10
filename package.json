@@ -1,20 +1,45 @@
 {
-  "name": "fitbit-mcp",
-  "version": "1.0.0",
-  "description": "Local MCP server for your Fitbit data (Google Health API) in Claude Desktop",
+  "name": "google-health-mcp",
+  "version": "1.1.0",
+  "description": "Unofficial MCP server for Google Health API data (Fitbit, Pixel Watch): sleep, HRV, resting HR, activity and more, for Claude. Runs locally (Claude Desktop) or on Cloudflare Workers (Claude web + mobile).",
   "type": "module",
   "private": true,
-  "bin": { "fitbit-mcp": "src/local/server.js" },
+  "license": "MIT",
+  "repository": "github:stasnowaczyk/google-health-mcp",
+  "bin": {
+    "google-health-mcp": "src/local/server.js"
+  },
   "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
     "setup": "node src/local/setup.js",
     "status": "node src/local/setup.js --status",
     "logout": "node src/local/setup.js --logout",
     "start": "node src/local/server.js",
     "test": "node --test"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.4.2",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "^0.35.1",
+    "hono": "^4.12.27",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  },
+  "cloudflare": {
+    "bindings": {
+      "GOOGLE_CLIENT_ID": {
+        "description": "Client ID of your Google Cloud OAuth client (Web application). See README, Step 1."
+      },
+      "GOOGLE_CLIENT_SECRET": {
+        "description": "Client secret of the same Google OAuth client."
+      }
+    }
   }
 }

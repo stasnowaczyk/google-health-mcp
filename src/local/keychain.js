@@ -28,7 +28,7 @@ export async function saveSecrets(data) {
     "-U", // update if it already exists
     "-s", KEYCHAIN_SERVICE,
     "-a", KEYCHAIN_ACCOUNT,
-    "-l", "Fitbit MCP (Google Health API)",
+    "-l", "Google Health MCP",
     "-w", JSON.stringify(data),
   ]);
 }

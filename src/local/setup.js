@@ -2,9 +2,9 @@
 // One-time setup wizard: connects your Google account, stores tokens in the
 // macOS Keychain and registers the server in Claude Desktop.
 //
-//   ./fitbit setup    connect (or reconnect) your account
-//   ./fitbit status   check the connection
-//   ./fitbit logout   revoke access and delete stored tokens
+//   ./health setup    connect (or reconnect) your account
+//   ./health status   check the connection
+//   ./health logout   revoke access and delete stored tokens
 
 import http from "node:http";
 import crypto from "node:crypto";
@@ -73,7 +73,7 @@ function waitForCode(state) {
         reject(new Error(`Sign-in aborted: ${err || "invalid response"}`));
         return;
       }
-      res.writeHead(200, { "Content-Type": "text/html" }).end(page("✅ Fitbit connected", "You can close this tab and go back to Terminal."));
+      res.writeHead(200, { "Content-Type": "text/html" }).end(page("✅ Google Health connected", "You can close this tab and go back to Terminal."));
       srv.close();
       resolve(code);
     };
@@ -90,7 +90,7 @@ function waitForCode(state) {
     const srv = { close: () => servers.forEach((s) => s.close()) };
     setTimeout(() => {
       srv.close();
-      reject(new Error("No sign-in within 5 minutes. Run ./fitbit setup again."));
+      reject(new Error("No sign-in within 5 minutes. Run ./health setup again."));
     }, 5 * 60_000).unref();
   });
 }
@@ -131,7 +131,7 @@ function registerInClaude() {
 async function status() {
   const s = await loadSecrets();
   if (!s?.refreshToken) {
-    say(c.r("✗ Not connected.") + " Run: ./fitbit setup");
+    say(c.r("✗ Not connected.") + " Run: ./health setup");
     return;
   }
   try {
@@ -141,7 +141,7 @@ async function status() {
     say(c.r("✗ ") + e.message);
   }
   const cfg = fs.existsSync(CLAUDE_CONFIG_PATH) ? JSON.parse(fs.readFileSync(CLAUDE_CONFIG_PATH, "utf8")) : {};
-  say(cfg.mcpServers?.[CLAUDE_SERVER_KEY] ? c.g("✓ Registered in Claude Desktop") : c.r("✗ Not in Claude Desktop") + " (run ./fitbit setup)");
+  say(cfg.mcpServers?.[CLAUDE_SERVER_KEY] ? c.g("✓ Registered in Claude Desktop") : c.r("✗ Not in Claude Desktop") + " (run ./health setup)");
 }
 
 async function logout() {
@@ -152,7 +152,7 @@ async function logout() {
 }
 
 async function setup() {
-  say(c.b("\nFitbit MCP — one-time setup\n"));
+  say(c.b("\nGoogle Health MCP — one-time setup\n"));
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   try {
     const existing = await loadSecrets();
@@ -185,7 +185,7 @@ async function setup() {
     }
 
     registerInClaude();
-    say(c.g("✓ Added \"fitbit\" to Claude Desktop") + c.d(" (previous config backed up to claude_desktop_config.json.bak)"));
+    say(c.g("✓ Added \"google-health\" to Claude Desktop") + c.d(" (previous config backed up to claude_desktop_config.json.bak)"));
     say(c.b("\nDone! Quit Claude Desktop completely (⌘Q) and open it again.\n"));
   } finally {
     rl.close();

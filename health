@@ -1,6 +1,6 @@
 #!/bin/bash
 # Wrapper: picks a Node.js that actually runs on this Mac, then runs the wizard.
-#   ./fitbit setup | status | logout
+#   ./health setup | status | logout
 cd "$(dirname "$0")"
 NODE=""
 for n in "$(command -v node 2>/dev/null)" /usr/local/bin/node /opt/homebrew/bin/node "$HOME"/.nvm/versions/node/*/bin/node; do
@@ -14,5 +14,5 @@ case "${1:-setup}" in
   setup)  exec "$NODE" src/local/setup.js "${@:2}" ;;
   status) exec "$NODE" src/local/setup.js --status ;;
   logout) exec "$NODE" src/local/setup.js --logout ;;
-  *) echo "Usage: ./fitbit setup [client_secret.json] | status | logout"; exit 1 ;;
+  *) echo "Usage: ./health setup [client_secret.json] | status | logout"; exit 1 ;;
 esac

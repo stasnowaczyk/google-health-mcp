@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "google-health-mcp",
+  "main": "src/remote/index.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    // IANA time zone used for "today" and for local times.
+    "TIME_ZONE": "Europe/Warsaw",
+    // Optional: comma-separated Google accounts allowed to sign in. Empty = any account
+    // that your Google Cloud app lets in (in Testing mode: only your test users).
+    "ALLOWED_EMAILS": ""
+  },
+  // Secrets (set with `npx wrangler secret put NAME` or in the dashboard):
+  //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (and optionally COOKIE_ENCRYPTION_KEY)
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }],
+  "observability": { "enabled": true },
+  "dev": { "port": 8788 }
+}

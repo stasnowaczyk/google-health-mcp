@@ -7,8 +7,8 @@ import { AuthError } from "../core/client.js";
 
 export { AuthError };
 
-export const REAUTH_HINT = `Run "./fitbit setup" in the fitbit-mcp folder (Terminal)`;
-const NOT_SET_UP = `Fitbit is not connected yet. ${REAUTH_HINT}.`;
+export const REAUTH_HINT = `Run "./health setup" in the google-health-mcp folder (Terminal)`;
+const NOT_SET_UP = `Google Health is not connected yet. ${REAUTH_HINT}.`;
 const EXPIRED = `Google Health access expired or was revoked. ${REAUTH_HINT} to sign in again.`;
 
 async function postForm(params) {

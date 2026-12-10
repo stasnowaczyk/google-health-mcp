@@ -1,108 +1,128 @@
-# Fitbit MCP (lokalny, darmowy)
+# Google Health MCP
 
-Twoje dane z Fitbita (sen, HRV, tętno spoczynkowe, kroki, strefy tętna, SpO2, oddech, treningi, VO2 max) bezpośrednio w **Claude Desktop**. Działa tylko na Twoim Macu, tylko do odczytu, za darmo.
+**Unofficial** [MCP](https://modelcontextprotocol.io) server that lets Claude read your **Google Health** data: Fitbit, Pixel Watch and anything else that syncs to the Google Health app. Free, read-only, self-hosted.
 
-Od listopada 2026 stare Fitbit Web API jest wyłączone, więc serwer korzysta z nowego **Google Health API** (tego samego konta Google, którego używasz w aplikacji Fitbit / Google Health).
+> 🇵🇱 Instrukcja po polsku: [docs/SETUP.pl.md](docs/SETUP.pl.md)
 
----
+Ask Claude things like:
 
-## Jak korzystać (na co dzień)
+- "How did I sleep last night? Am I recovered enough for a hard workout?"
+- "Show my HRV and resting heart rate for the last 2 weeks."
+- "How many Active Zone Minutes did I get in November?"
+- "Plot my heart rate during yesterday's run in 5-minute windows."
 
-Po prostu pytaj Claude'a w Claude Desktop, np.:
+## Tools
 
-- „Jak spałem dziś w nocy?”
-- „Pokaż mój sen i HRV z ostatnich 7 dni. Czy jestem zregenerowany?”
-- „Porównaj tętno spoczynkowe z tego i zeszłego tygodnia.”
-- „Ile miałem kroków i minut w strefach w listopadzie?”
-- „Pokaż moje tętno w ciągu wczorajszego dnia co 5 minut.”
-- „Jakie treningi zapisał Fitbit w tym tygodniu?”
-
-Claude sam wybierze właściwe narzędzie. Daty możesz podawać normalnie („wczoraj”, „ostatni miesiąc”).
-
-**Uwaga:** sen jest przypisany do dnia, w którym się obudziłeś. Dane pojawiają się po synchronizacji opaski z aplikacją na telefonie.
-
-### Dostępne narzędzia
-
-| Narzędzie | Co daje |
+| Tool | What it returns |
 |---|---|
-| `fitbit_daily_overview` | Szybki raport dnia: sen, HRV, tętno spoczynkowe (z średnią 7 dni), SpO2, oddech, kroki |
-| `fitbit_sleep` | Sen: godziny, fazy (lekki/głęboki/REM), efektywność, wybudzenia, opcjonalnie oś czasu faz |
-| `fitbit_hrv` | HRV (RMSSD, ms) dzień po dniu |
-| `fitbit_resting_heart_rate` | Tętno spoczynkowe |
-| `fitbit_spo2_and_breathing` | Saturacja i częstość oddechów w nocy |
-| `fitbit_activity` | Kroki, dystans, Active Zone Minutes, kalorie |
-| `fitbit_heart_rate_zones` | Minuty w strefach tętna (spalanie tłuszczu / cardio / szczyt) |
-| `fitbit_heart_rate_intraday` | Tętno w ciągu dnia w oknach (np. co 5 min) |
-| `fitbit_workouts` | Treningi zapisane przez Fitbit |
-| `fitbit_vo2max` | Cardio fitness (VO2 max) |
-| `fitbit_connection_status` | Sprawdza połączenie |
+| `health_daily_overview` | One-call recovery snapshot: sleep, HRV and resting HR (with 7-day baseline), SpO2, breathing rate, steps, Active Zone Minutes |
+| `health_sleep` | Bed/wake times, time asleep, efficiency, light/deep/REM minutes and %, awakenings, optional stage timeline |
+| `health_hrv` | Nightly HRV (RMSSD), deep-sleep RMSSD, non-REM heart rate |
+| `health_resting_heart_rate` | Daily resting heart rate |
+| `health_spo2_and_breathing` | Nightly SpO2 (avg/low/high) and breathing rate |
+| `health_activity` | Steps, distance, Active Zone Minutes, active minutes, calories |
+| `health_heart_rate_zones` | Minutes per day in fat-burn / cardio / peak zones |
+| `health_heart_rate_intraday` | Heart rate through a day in fixed windows (avg/min/max) |
+| `health_workouts` | Exercise sessions: type, duration, distance, avg HR, pace, HR zones, cadence |
+| `health_vo2max` | Cardio fitness score (VO2 max), if your device records it |
+| `health_connection_status` | Connection check |
+
+All dates are `YYYY-MM-DD`; a night of sleep belongs to the morning you woke up.
+
+## Two ways to run it
+
+| | **Remote** (recommended) | **Local** |
+|---|---|---|
+| Works in | Claude web, **mobile**, desktop, Projects | Claude Desktop on your Mac |
+| Runs on | Your own free Cloudflare Worker | Your Mac |
+| Tokens stored | Encrypted in your Worker's KV | macOS Keychain |
+| Setup | ~20 min, no terminal needed | ~10 min, one terminal command |
+
+Each person deploys **their own** instance with **their own** Google Cloud app, so your health data only ever flows Google → your server → Claude.
 
 ---
 
-## Jednorazowa konfiguracja (ok. 10 minut)
+## Step 1: Google Cloud (needed for both)
 
-### Krok 0: telefon
-W aplikacji **Google Health / Fitbit** na telefonie upewnij się, że jesteś zalogowany kontem Google (tym, którego użyjesz niżej).
+The legacy Fitbit Web API was shut down in 2026; this server uses the [Google Health API](https://developers.google.com/health). Everything below is free.
 
-### Krok 1: projekt w Google Cloud (darmowy)
-1. Wejdź na <https://console.cloud.google.com/projectcreate>, nazwa: `Fitbit MCP`, kliknij **Utwórz**.
-2. Włącz API: <https://console.cloud.google.com/apis/library/health.googleapis.com> → **Włącz**.
+1. **Phone:** make sure the Fitbit / Google Health app is signed in with your Google account.
+2. **Create a project:** <https://console.cloud.google.com/projectcreate> (name it e.g. `Google Health MCP`).
+3. **Enable the API:** <https://console.cloud.google.com/apis/library/health.googleapis.com> → *Enable*.
+4. **Consent screen:** <https://console.cloud.google.com/auth/overview> → *Get started*. App name `Google Health MCP`, your email, audience **External**.
+5. **Test user:** <https://console.cloud.google.com/auth/audience> → *Test users* → add your Gmail.
+6. **Scopes:** <https://console.cloud.google.com/auth/scopes> → *Add or remove scopes* → filter "Google Health API" → tick
+   `googlehealth.sleep.readonly`, `googlehealth.activity_and_fitness.readonly`, `googlehealth.health_metrics_and_measurements.readonly` → *Update* → *Save*.
+7. **OAuth client:** <https://console.cloud.google.com/auth/clients/create> → type **Web application** → under *Authorized redirect URIs* add:
+   - local: `http://localhost:8765/oauth/callback`
+   - remote: `https://<your-worker>.workers.dev/callback` (add it after Step 2A, when you know the URL)
 
-### Krok 2: ekran zgody
-1. <https://console.cloud.google.com/auth/overview> → **Rozpocznij**. Nazwa aplikacji: `Fitbit MCP`, e-mail: Twój. Odbiorcy: **Zewnętrzni**. Zapisz.
-2. <https://console.cloud.google.com/auth/audience> → **Użytkownicy testowi → Dodaj** → Twój Gmail.
-3. <https://console.cloud.google.com/auth/scopes> → **Dodaj lub usuń zakresy** → wyszukaj „Google Health API” i zaznacz trzy zakresy `.readonly`: **sleep**, **activity_and_fitness**, **health_metrics_and_measurements** → Aktualizuj → Zapisz.
-4. (Opcjonalnie) **Opublikuj aplikację** na <https://console.cloud.google.com/auth/audience>, żeby logowanie nie wygasało co 7 dni. Google wymaga do tego strony domowej i polityki prywatności na stronie *Branding*. Bez publikacji wystarczy raz w tygodniu `./fitbit setup` (zapamiętuje klucz, tylko klikasz zgodę).
+   Click *Create* and **download the JSON** (it contains the Client ID and Client Secret).
 
-### Krok 3: klucz OAuth
-1. <https://console.cloud.google.com/auth/clients> → **Utwórz klienta**.
-2. Typ: **Aplikacja internetowa** (Web application), nazwa: `Fitbit MCP`.
-3. **Autoryzowane identyfikatory URI przekierowania** → dodaj dokładnie:
-   ```
-   http://localhost:8765/oauth/callback
-   ```
-4. Utwórz i **pobierz plik JSON** (przycisk pobierania przy kliencie). Plik możesz też podać od razu: `./fitbit setup ~/Downloads/client_secret_….json`
+**Avoid re-login every 7 days.** While the app is in *Testing*, Google expires sign-ins after 7 days. To stop that, publish it: on the *Branding* page set the homepage to this repository's URL (or your fork) and the privacy policy to [`PRIVACY.md`](PRIVACY.md), then *Audience* → **Publish app**. No Google verification is needed for personal use (under 100 users); you will see a "Google hasn't verified this app" screen once, click *Advanced → Go to …*.
 
-### Krok 4: połącz
-W Terminalu:
-```bash
-cd ~/Desktop/code/fitbit-mcp && ./fitbit setup
-```
-Przeciągnij pobrany plik JSON do okna Terminala i naciśnij Enter. Otworzy się przeglądarka:
-- zaloguj się kontem Google,
-- przy „Google nie zweryfikował tej aplikacji” kliknij **Zaawansowane → Przejdź do Fitbit MCP**,
-- zaznacz **wszystkie** zgody.
+## Step 2A: Remote (Cloudflare Workers)
 
-Kreator zapisze tokeny w Pęku kluczy macOS i sam doda serwer do Claude Desktop.
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/stasnowaczyk/google-health-mcp)
 
-### Krok 5
-Zamknij Claude Desktop całkowicie (**⌘Q**) i uruchom ponownie. Gotowe.
+1. Click the button, sign in to (or create) a free Cloudflare account and connect GitHub. It forks this repo, creates the KV namespace and asks for two secrets: `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (from the JSON).
+2. Note your Worker URL, e.g. `https://google-health-mcp.yourname.workers.dev`. Add `https://…workers.dev/callback` as a redirect URI in your Google OAuth client (Step 1.7).
+3. Optional, recommended: in the Worker's *Settings → Variables*, set `ALLOWED_EMAILS` to your Gmail and `TIME_ZONE` to your [IANA time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+4. In Claude: **Settings → Connectors → Add custom connector**, name `Google Health`, URL `https://…workers.dev/mcp`. Click *Connect*, approve, sign in with Google and tick every permission.
 
----
+The connector now works in Claude on the web, iOS, Android and desktop.
 
-## Przydatne komendy
+<details><summary>Deploy from the command line instead</summary>
 
 ```bash
-cd ~/Desktop/code/fitbit-mcp
-./fitbit status   # czy wszystko działa
-./fitbit setup    # ponowne połączenie (np. gdy dostęp wygaśnie)
-./fitbit logout   # cofnij dostęp i usuń tokeny
+git clone https://github.com/stasnowaczyk/google-health-mcp && cd google-health-mcp
+npm install
+npx wrangler login
+npx wrangler secret put GOOGLE_CLIENT_ID
+npx wrangler secret put GOOGLE_CLIENT_SECRET
+npm run deploy
+```
+</details>
+
+## Step 2B: Local (Claude Desktop on macOS)
+
+```bash
+git clone https://github.com/stasnowaczyk/google-health-mcp && cd google-health-mcp
+./health setup ~/Downloads/client_secret_*.json
 ```
 
-## Problemy
+A browser opens: sign in, tick every permission. The script stores tokens in the macOS Keychain and registers the server in Claude Desktop. Quit Claude Desktop (⌘Q) and reopen it.
 
-- **„Dostęp wygasł”** → `./fitbit setup` (zapamiętuje Twój klucz, wystarczy się zalogować). Jeśli dzieje się to co tydzień, aplikacja nie jest opublikowana (Krok 2.4).
-- **„Konto nie jest połączone z Google Health”** → zaloguj się kontem Google w aplikacji na telefonie (Krok 0).
-- **Brak danych z dzisiaj** → zsynchronizuj opaskę w aplikacji na telefonie.
-- **`redirect_uri_mismatch`** → w Kroku 3 adres przekierowania musi być identyczny.
-- **Claude nie widzi narzędzi** → `./fitbit status`, potem ⌘Q i ponowne uruchomienie Claude Desktop.
+`./health status` checks the connection, `./health setup` signs in again, `./health logout` revokes access.
 
-## Bezpieczeństwo i prywatność
+## Troubleshooting
 
-- Tylko uprawnienia do **odczytu**; serwer niczego nie zapisuje w Twoim koncie.
-- Client Secret i tokeny trzymane są w **Pęku kluczy (Keychain)**, nie w plikach. Token dostępu odświeża się automatycznie co godzinę.
-- Dane idą wyłącznie: Google → Twój Mac → Claude Desktop.
+| Problem | Fix |
+|---|---|
+| "access expired or was revoked" | Remote: disconnect and reconnect the connector. Local: `./health setup`. Happens every 7 days until you publish the Google app. |
+| "not linked to Google Health" | Sign in to the Fitbit / Google Health phone app with the same Google account. |
+| `redirect_uri_mismatch` | The redirect URI in Google Cloud must match exactly (Step 1.7). |
+| Missing today's data | Sync your device in the phone app. |
+| "Access denied" (remote) | Your Gmail is not in `ALLOWED_EMAILS`. |
 
-## Dla dewelopera
+## Privacy and security
 
-Node ≥ 20, zależności: `@modelcontextprotocol/sdk`, `zod`. Kod w `src/`: `server.js` (narzędzia MCP), `api.js` (klient Google Health API, paginacja, limity 14/90 dni), `auth.js` (OAuth + odświeżanie), `keychain.js`, `setup.js` (kreator). Testy: `npm test`. Strefa czasowa: `Europe/Warsaw` (zmienna `FITBIT_MCP_TZ`).
+- Read-only Google scopes; the server never writes to your account.
+- Remote: your Google refresh token is stored only inside the OAuth grant, encrypted with a key derived from the token Claude holds; the Worker caches short-lived access tokens in memory only. The consent page is CSRF-protected and bound to your browser.
+- Local: client secret and tokens live in the macOS Keychain.
+- No analytics, no third parties. See [PRIVACY.md](PRIVACY.md).
+
+## Development
+
+```bash
+npm install
+npm test            # unit tests
+npm run dev         # remote server on http://localhost:8788 (put secrets in .dev.vars)
+npm start           # local stdio server
+```
+
+Code layout: `src/core` (Google Health API client, formatting, MCP tools; runtime-agnostic), `src/local` (stdio server, Keychain, setup wizard), `src/remote` (Cloudflare Worker, OAuth).
+
+## License
+
+MIT. Not affiliated with or endorsed by Google or Fitbit. Fitbit and Google Health are trademarks of Google LLC. `src/remote/workers-oauth-utils.ts` is adapted from [Cloudflare's MCP demos](https://github.com/cloudflare/ai) (MIT).
