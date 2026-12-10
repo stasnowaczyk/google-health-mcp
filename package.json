@@ -6,7 +6,10 @@
   "type": "module",
   "license": "MIT",
   "homepage": "https://stasnowaczyk.github.io/google-health-mcp/",
-  "repository": "github:stasnowaczyk/google-health-mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stasnowaczyk/google-health-mcp.git"
+  },
   "bugs": "https://github.com/stasnowaczyk/google-health-mcp/issues",
   "keywords": [
     "mcp",
