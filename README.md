@@ -5,7 +5,15 @@
 ![MCP](https://img.shields.io/badge/MCP-server-6f42c1)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white)
 
-**Unofficial** [MCP](https://modelcontextprotocol.io) server that lets Claude read your **Google Health** data: Fitbit, Pixel Watch and anything else that syncs to the Google Health app. Free, read-only, self-hosted.
+**Ask Claude about your sleep, HRV and workouts, from your phone.**
+
+An unofficial, self-hosted [MCP](https://modelcontextprotocol.io) server that gives Claude read-only access to your **Google Health** data: Fitbit, Pixel Watch and anything else that syncs to the Google Health app. One-click deploy to Cloudflare's free tier.
+
+- 📱 **Works everywhere Claude does.** Remote MCP with OAuth, so it runs in Claude on iOS, Android, web and desktop, not just on one computer.
+- 🚀 **One-click deploy.** Your own instance on Cloudflare Workers, free tier, no server to maintain. A local mode for Claude Desktop is included too.
+- 🔒 **Private by design.** Read-only scopes, no health data stored, sign-in token encrypted, only your Google account allowed in.
+- 🔄 **Built on the new Google Health API.** The legacy Fitbit Web API was switched off in November 2026; this uses its successor.
+- 🧠 **Answers, not raw dumps.** 11 tools that return compact summaries (sleep stages, HRV baselines, zones), so Claude stays fast and accurate.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/stasnowaczyk/google-health-mcp)
 
@@ -102,7 +110,7 @@ The legacy Fitbit Web API was shut down in 2026; this server uses the [Google He
 1. **Phone:** make sure the Fitbit / Google Health app is signed in with your Google account.
 2. **Create a project:** <https://console.cloud.google.com/projectcreate> (name it e.g. `Google Health MCP`).
 3. **Enable the API:** <https://console.cloud.google.com/apis/library/health.googleapis.com> → *Enable*.
-4. **Consent screen:** <https://console.cloud.google.com/auth/overview> → *Get started*. App name `Google Health MCP`, your email, audience **External**.
+4. **Consent screen:** <https://console.cloud.google.com/auth/overview> → *Get started*. App name `Health MCP for Google Health` (Google does not allow app names that start with its product names), your email, audience **External**.
 5. **Test user:** <https://console.cloud.google.com/auth/audience> → *Test users* → add your Gmail.
 6. **Scopes:** <https://console.cloud.google.com/auth/scopes> → *Add or remove scopes* → filter "Google Health API" → tick
    `googlehealth.sleep.readonly`, `googlehealth.activity_and_fitness.readonly`, `googlehealth.health_metrics_and_measurements.readonly` → *Update* → *Save*.

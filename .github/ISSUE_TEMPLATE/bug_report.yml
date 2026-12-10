@@ -1,0 +1,26 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Please remove any personal health data, tokens or email addresses before posting."
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [Remote (Cloudflare Worker), Local (Claude Desktop)]
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      placeholder: e.g. Fitbit Charge 6, Pixel Watch 3
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Which tool or question, what you expected, what you got. Paste the error message if there is one.
+    validations:
+      required: true

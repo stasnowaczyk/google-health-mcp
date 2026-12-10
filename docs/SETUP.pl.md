@@ -24,7 +24,7 @@ Sen jest przypisany do dnia, w którym się obudziłeś. Dane pojawiają się po
 2. Utwórz projekt na <https://console.cloud.google.com/projectcreate>, nazwa `Google Health MCP`.
 3. Włącz API na <https://console.cloud.google.com/apis/library/health.googleapis.com> → **Włącz**.
 4. Skonfiguruj ekran zgody na <https://console.cloud.google.com/auth/overview> → **Rozpocznij**:
-   - nazwa `Google Health MCP`,
+   - nazwa `Health MCP for Google Health` (Google nie pozwala, by nazwa aplikacji zaczynała się od nazwy jego produktu),
    - Twój e-mail,
    - odbiorcy: **Zewnętrzni**.
 5. Na <https://console.cloud.google.com/auth/audience> → **Użytkownicy testowi** dodaj swój Gmail.

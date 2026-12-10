@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1f4b"/>
+      <stop offset="1" stop-color="#132f6b"/>
+    </linearGradient>
+    <marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fa3cf"/></marker>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+    <text x="80" y="170" fill="#ffffff" font-size="84" font-weight="700">Google Health MCP</text>
+    <text x="82" y="236" fill="#c9d3ee" font-size="34">Ask Claude about your sleep, HRV and workouts.</text>
+    <text x="82" y="282" fill="#c9d3ee" font-size="34">From your phone. Self-hosted, free, read-only.</text>
+
+    <g font-size="25" font-weight="600" text-anchor="middle">
+      <rect x="80" y="372" width="230" height="96" rx="16" fill="#ffffff" fill-opacity=".08" stroke="#8fa3cf" stroke-opacity=".5"/>
+      <text x="195" y="414" fill="#ffffff">Fitbit</text>
+      <text x="195" y="446" fill="#8fa3cf" font-size="19" font-weight="400">Pixel Watch</text>
+
+      <rect x="375" y="372" width="230" height="96" rx="16" fill="#ffffff" fill-opacity=".08" stroke="#8fa3cf" stroke-opacity=".5"/>
+      <text x="490" y="414" fill="#ffffff">Google Health</text>
+      <text x="490" y="446" fill="#8fa3cf" font-size="19" font-weight="400">API v4</text>
+
+      <rect x="670" y="372" width="230" height="96" rx="16" fill="#f38020" fill-opacity=".16" stroke="#f38020"/>
+      <text x="785" y="414" fill="#ffffff">Your Worker</text>
+      <text x="785" y="446" fill="#f6b27a" font-size="19" font-weight="400">Cloudflare, free tier</text>
+
+      <rect x="965" y="372" width="230" height="96" rx="16" fill="#e0115f" fill-opacity=".18" stroke="#ff4d8d"/>
+      <text x="1080" y="414" fill="#ffffff">Claude</text>
+      <text x="1080" y="446" fill="#ff9ec0" font-size="19" font-weight="400">mobile · web · desktop</text>
+    </g>
+    <g stroke="#8fa3cf" stroke-width="3" fill="none">
+      <line x1="314" y1="420" x2="368" y2="420" marker-end="url(#h)"/>
+      <line x1="609" y1="420" x2="663" y2="420" marker-end="url(#h)"/>
+      <line x1="904" y1="420" x2="958" y2="420" marker-end="url(#h)"/>
+    </g>
+
+    <text x="80" y="560" fill="#8fa3cf" font-size="24">github.com/stasnowaczyk/google-health-mcp</text>
+    <text x="1200" y="560" fill="#8fa3cf" font-size="24" text-anchor="end">MIT · unofficial</text>
+  </g>
+</svg>

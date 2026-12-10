@@ -1,0 +1,11 @@
+name: Feature request
+description: A new tool, metric or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like Claude to be able to do?
+      placeholder: e.g. "Show my skin temperature trend"
+    validations:
+      required: true

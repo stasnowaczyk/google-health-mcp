@@ -14,7 +14,7 @@ import { TIME_ZONE } from "./config.js";
 
 setTimeZone(TIME_ZONE);
 
-const server = new McpServer({ name: "google-health", version: "1.1.0" });
+const server = new McpServer({ name: "google-health", version: "1.0.0" });
 registerTools(server, {
   client: createClient({ getAccessToken, reauthHint: REAUTH_HINT }),
   z,
