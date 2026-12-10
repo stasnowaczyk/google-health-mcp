@@ -48,7 +48,7 @@ Weryfikacja Google nie jest potrzebna do własnego użytku. Przy logowaniu zobac
 1. W README kliknij przycisk **Deploy to Cloudflare** i zaloguj się do Cloudflare. Konto jest darmowe.
 2. Gdy Cloudflare zapyta o sekrety, wklej `GOOGLE_CLIENT_ID` i `GOOGLE_CLIENT_SECRET` z pobranego pliku JSON.
 3. Po wdrożeniu skopiuj adres workera, np. `https://google-health-mcp.twojanazwa.workers.dev`. Dodaj `…/callback` jako URI przekierowania w Google (krok 1.7).
-4. Zalecane: w Cloudflare (Worker → Settings → Variables) ustaw `ALLOWED_EMAILS` na swój Gmail.
+4. Zalecane: w Cloudflare (Worker → Settings → Variables and Secrets) dodaj sekret `ALLOWED_EMAILS` ze swoim Gmailem. Wtedy tylko to konto może się zalogować.
 5. W Claude: **Ustawienia → Connectors → Add custom connector**:
    - nazwa `Google Health`,
    - adres `https://…workers.dev/mcp`.

@@ -6,13 +6,13 @@
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
     // IANA time zone used for "today" and for local times.
-    "TIME_ZONE": "Europe/Warsaw",
-    // Optional: comma-separated Google accounts allowed to sign in. Empty = any account
-    // that your Google Cloud app lets in (in Testing mode: only your test users).
-    "ALLOWED_EMAILS": ""
+    "TIME_ZONE": "Europe/Warsaw"
   },
   // Secrets (set with `npx wrangler secret put NAME` or in the dashboard):
-  //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (and optionally COOKIE_ENCRYPTION_KEY)
+  //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+  // Optional secrets:
+  //   ALLOWED_EMAILS         comma-separated Google accounts allowed to sign in (recommended)
+  //   COOKIE_ENCRYPTION_KEY  key for consent cookies (derived from the client secret if unset)
   "kv_namespaces": [{ "binding": "OAUTH_KV" }],
   "observability": { "enabled": true },
   "dev": { "port": 8788 }
