@@ -23,35 +23,7 @@ Ask Claude things like:
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    device["⌚ Fitbit / Pixel Watch"] -- "sync via phone app" --> api
-
-    subgraph claude["Claude · web, mobile, desktop"]
-        connector["Custom connector"]
-    end
-
-    subgraph cf["Your Cloudflare account (free tier)"]
-        worker["Worker<br/>/mcp · /authorize · /callback"]
-        kv[("KV<br/>encrypted grants")]
-    end
-
-    subgraph google["Google"]
-        oauth["OAuth 2.0<br/>your Cloud app"]
-        api["Google Health API<br/>health.googleapis.com/v4"]
-    end
-
-    connector -- "MCP over HTTP<br/>bearer token" --> worker
-    worker -- "read-only REST<br/>1 h access token" --> api
-    worker <-->|"grant + refresh token"| kv
-    worker -. "one-time sign-in" .-> oauth
-
-    subgraph mac["Local mode (optional)"]
-        desktop["Claude Desktop"] -- "stdio" --> local["Node.js server"]
-        local --- keychain[("macOS Keychain")]
-    end
-    local -- "read-only REST" --> api
-```
+<p align="center"><img src="docs/architecture.svg" alt="Architecture: Claude calls your Cloudflare Worker over MCP; the Worker stores encrypted grants in Workers KV, signs in once with Google OAuth and reads the Google Health API, which receives data synced from your Fitbit or Pixel Watch. Optional local mode runs a Node.js server for Claude Desktop with tokens in the macOS Keychain." width="100%"></p>
 
 Both modes share one runtime-agnostic core (`src/core`: API client, tool definitions, formatting). Only the transport and token storage differ.
 
@@ -91,7 +63,7 @@ sequenceDiagram
 | `src/core/` | Google Health API client (retries, error hints), 11 MCP tools, response formatting, date handling |
 | `src/remote/` | Cloudflare Worker: OAuth provider, Google sign-in handler, streamable HTTP MCP endpoint |
 | `src/local/` | Claude Desktop stdio server, setup wizard, macOS Keychain storage |
-| `health` | Wrapper script for the local mode (`./health setup | status | logout`) |
+| `health` | Wrapper script for the local mode (`./health setup`, `status`, `logout`) |
 
 ## Tools
 
