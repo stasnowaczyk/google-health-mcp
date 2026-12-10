@@ -96,7 +96,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
   }
 
   async function activityData(s, e) {
-    const types = ["steps", "distance", "active-zone-minutes", "total-calories", "active-minutes"];
+    const types = ["steps", "distance", "floors", "altitude", "active-zone-minutes", "active-minutes", "sedentary-period", "active-energy-burned", "total-calories"];
     const results = await settle(types.map((t) => [t, () => client.dailyRollUp(t, s, e)]));
     const byDay = {};
     for (const [type, rows] of Object.entries(results)) {
@@ -110,6 +110,11 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
         if (vals.distance && typeof vals.distance === "object") {
           vals.distance = Object.fromEntries(
             Object.entries(vals.distance).map(([k, v]) => (/millimeters/i.test(k) && typeof v === "number" ? [k.replace(/millimeters/i, "Km"), round(v / 1e6, 2)] : [k, v])),
+          );
+        }
+        if (vals.altitude && typeof vals.altitude === "object") {
+          vals.altitude = Object.fromEntries(
+            Object.entries(vals.altitude).map(([k, v]) => (/millimeters/i.test(k) && typeof v === "number" ? [k.replace(/millimeters/i, "Meters"), round(v / 1000, 0)] : [k, v])),
           );
         }
         byDay[date] = { ...(byDay[date] || { date }), ...vals };
@@ -137,6 +142,90 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
     }
     return Object.values(days).sort((a, b) => (a.date < b.date ? -1 : 1));
   }
+
+
+  const byDate = (a, b) => ((a.date || a.time || a.start || "") < (b.date || b.time || b.start || "") ? -1 : 1);
+  const sampleAt = (v) => localTime(v?.sampleTime?.physicalTime);
+  const strip = (v, keys) => Object.fromEntries(Object.entries(v || {}).filter(([k]) => !keys.includes(k)));
+
+  async function bodyData(s, e) {
+    const r = await settle([
+      ["weight", () => client.listPoints("weight", "sample", s, e)],
+      ["body_fat", () => client.listPoints("body-fat", "sample", s, e)],
+      ["height", () => client.listPoints("height", "sample", "2000-01-01", e, { maxPages: 2 })],
+    ]);
+    const weight = Array.isArray(r.weight)
+      ? r.weight.map((p) => { const v = payload(p, "weight"); return { time: sampleAt(v), weight_kg: round(num(v.weightGrams) / 1000, 2), notes: v.notes }; }).sort(byDate)
+      : r.weight;
+    const body_fat = Array.isArray(r.body_fat)
+      ? r.body_fat.map((p) => { const v = payload(p, "bodyFat"); return { time: sampleAt(v), body_fat_pct: round(num(v.percentage), 1) }; }).sort(byDate)
+      : r.body_fat;
+    let height_cm;
+    if (Array.isArray(r.height) && r.height.length) {
+      const last = r.height.map((p) => payload(p, "height")).sort((a, b) => (sampleAt(a) < sampleAt(b) ? -1 : 1)).pop();
+      height_cm = round(num(last.heightMillimeters) / 10, 1);
+    }
+    if (Array.isArray(weight) && height_cm) for (const w of weight) w.bmi = round(w.weight_kg / (height_cm / 100) ** 2, 1);
+    return { weight, body_fat, height_cm: height_cm ?? (Array.isArray(r.height) ? null : r.height) };
+  }
+
+  async function temperatureData(s, e) {
+    const r = await settle([
+      ["nightly_skin_temperature", () => client.listPoints("daily-sleep-temperature-derivations", "daily", s, e)],
+      ["core_body_temperature", () => client.listPoints("core-body-temperature", "sample", s, e)],
+    ]);
+    return {
+      nightly_skin_temperature: Array.isArray(r.nightly_skin_temperature)
+        ? r.nightly_skin_temperature.map((p) => { const v = payload(p, "dailySleepTemperatureDerivations"); return { date: dailyDate(v), ...clean(strip(v, ["date"])) }; }).sort(byDate)
+        : r.nightly_skin_temperature,
+      core_body_temperature: Array.isArray(r.core_body_temperature)
+        ? r.core_body_temperature.map((p) => { const v = payload(p, "coreBodyTemperature"); return { time: sampleAt(v), celsius: round(num(v.temperatureCelsius), 2), location: v.measurementLocation }; }).sort(byDate)
+        : r.core_body_temperature,
+    };
+  }
+
+  async function nutritionData(s, e, meals) {
+    const r = await settle([
+      ["nutrition", () => client.dailyRollUp("nutrition-log", s, e)],
+      ["hydration", () => client.dailyRollUp("hydration-log", s, e)],
+      ...(meals ? [["meals", () => client.listPoints("nutrition-log", "session", s, e)]] : []),
+    ]);
+    const days = {};
+    const unavailable = {};
+    for (const k of ["nutrition", "hydration"]) {
+      if (!Array.isArray(r[k])) { unavailable[k] = r[k]?.error; continue; }
+      for (const row of r[k].map(formatRollup)) {
+        const { date, ...vals } = row;
+        days[date] = { ...(days[date] || { date }), ...vals };
+      }
+    }
+    const out = { days: Object.values(days).sort(byDate) };
+    if (meals) {
+      out.meals = Array.isArray(r.meals)
+        ? r.meals.map((p) => { const v = payload(p, "nutritionLog"); return { start: localTime(v.interval?.startTime), ...clean(strip(v, ["interval"])) }; }).sort(byDate)
+        : r.meals;
+    }
+    if (Object.keys(unavailable).length) out.unavailable = unavailable;
+    return out;
+  }
+
+  const DATA_TYPES = {
+    // daily summaries
+    "daily-heart-rate-variability": "daily", "daily-resting-heart-rate": "daily", "daily-heart-rate-zones": "daily",
+    "daily-oxygen-saturation": "daily", "daily-respiratory-rate": "daily", "daily-vo2-max": "daily",
+    "daily-sleep-temperature-derivations": "daily",
+    // samples
+    weight: "sample", "body-fat": "sample", height: "sample", "core-body-temperature": "sample", "blood-glucose": "sample",
+    "heart-rate": "sample", "heart-rate-variability": "sample", "oxygen-saturation": "sample",
+    "respiratory-rate-sleep-summary": "sample", "vo2-max": "sample", "run-vo2-max": "sample",
+    // intervals
+    steps: "interval", distance: "interval", floors: "interval", altitude: "interval", "active-energy-burned": "interval",
+    "active-minutes": "interval", "activity-level": "interval", "sedentary-period": "interval", "swim-lengths-data": "interval",
+    "active-zone-minutes": "interval", "time-in-heart-rate-zone": "interval",
+    // sessions
+    sleep: "sleep", exercise: "session", "nutrition-log": "session", "hydration-log": "session",
+    electrocardiogram: "session", "irregular-rhythm-notification": "session", "mindfulness-session": "session",
+  };
 
   // ---------- tools ----------
 
@@ -220,7 +309,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
 
   tool(
     "health_activity",
-    "Daily activity totals: steps, distance (km), Active Zone Minutes, active minutes and total calories.",
+    "Daily activity totals: steps, distance (km), floors, elevation gain (m), Active Zone Minutes, active minutes by intensity, sedentary time, active and total calories.",
     range,
     async ({ start_date, end_date }) => {
       const [s, e] = resolveRange(start_date, end_date, { maxDays: 90 });
@@ -265,18 +354,129 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
 
   tool(
     "health_vo2max",
-    "Daily cardio fitness score (estimated VO2 max, ml/kg/min) and fitness level.",
+    "Cardio fitness (estimated VO2 max, ml/kg/min): daily score with fitness level, individual VO2 max readings and per-run VO2 max where the device records them.",
     range,
     async ({ start_date, end_date }) => {
       const [s, e] = resolveRange(start_date, end_date, { defaultDays: 30 });
-      const pts = await client.listPoints("daily-vo2-max", "daily", s, e);
+      const r = await settle([
+        ["daily", () => client.listPoints("daily-vo2-max", "daily", s, e)],
+        ["readings", () => client.listPoints("vo2-max", "sample", s, e)],
+        ["runs", () => client.listPoints("run-vo2-max", "sample", s, e)],
+      ]);
       return {
         range: [s, e],
-        days: pts.map((p) => {
-          const v = payload(p, "dailyVo2Max");
-          return { date: dailyDate(v), vo2max: round(num(v.vo2Max), 1), level: v.cardioFitnessLevel, estimated: v.estimated };
-        }).sort((a, b) => (a.date < b.date ? -1 : 1)),
+        days: Array.isArray(r.daily)
+          ? r.daily.map((p) => { const v = payload(p, "dailyVo2Max"); return { date: dailyDate(v), vo2max: round(num(v.vo2Max), 1), level: v.cardioFitnessLevel, estimated: v.estimated }; }).sort(byDate)
+          : r.daily,
+        readings: Array.isArray(r.readings)
+          ? r.readings.map((p) => { const v = payload(p, "vo2Max"); return { time: sampleAt(v), vo2max: round(num(v.vo2Max), 1), method: v.measurementMethod }; }).sort(byDate)
+          : r.readings,
+        runs: Array.isArray(r.runs) ? r.runs.map((p) => { const v = payload(p, "runVo2Max"); return { time: sampleAt(v), ...clean(strip(v, ["sampleTime"])) }; }).sort(byDate) : r.runs,
       };
+    },
+  );
+
+  tool(
+    "health_body",
+    "Body measurements: weight (kg), body fat (%), height and BMI. Comes from smart scales or values logged in the Fitbit / Google Health app.",
+    range,
+    async ({ start_date, end_date }) => {
+      const [s, e] = resolveRange(start_date, end_date, { defaultDays: 90, maxDays: 730 });
+      return { range: [s, e], ...(await bodyData(s, e)) };
+    },
+  );
+
+  tool(
+    "health_temperature",
+    "Nightly skin temperature measured during sleep (variation from your personal baseline, in °C) and any logged core body temperature readings. A sustained rise can come with illness, alcohol, heat or the menstrual cycle.",
+    range,
+    async ({ start_date, end_date }) => {
+      const [s, e] = resolveRange(start_date, end_date, { defaultDays: 14 });
+      return { range: [s, e], ...(await temperatureData(s, e)) };
+    },
+  );
+
+  tool(
+    "health_nutrition_and_hydration",
+    "Food and water logged in the Fitbit / Google Health app (or synced from apps connected to it): daily calories, macros and water intake. Set include_meals for individual meals.",
+    { ...range, include_meals: z.boolean().optional().describe("List each logged meal. Default false.") },
+    async ({ start_date, end_date, include_meals }) => {
+      const [s, e] = resolveRange(start_date, end_date, { maxDays: 90 });
+      return { range: [s, e], ...(await nutritionData(s, e, include_meals)) };
+    },
+  );
+
+  tool(
+    "health_blood_glucose",
+    "Blood glucose readings (mg/dL and mmol/L) with meal timing and source, if logged in the Google Health app or synced from a glucose meter.",
+    range,
+    async ({ start_date, end_date }) => {
+      const [s, e] = resolveRange(start_date, end_date, { defaultDays: 14 });
+      const pts = await client.listPoints("blood-glucose", "sample", s, e);
+      return {
+        range: [s, e],
+        readings: pts.map((p) => {
+          const v = payload(p, "bloodGlucose");
+          const mg = num(v.bloodGlucoseMilligramsPerDeciliter);
+          return { time: sampleAt(v), mg_dl: round(mg, 0), mmol_l: round(mg / 18.016, 1), meal: v.mealType, timing: v.measurementTiming, source: v.measurementSource, specimen: v.specimen, notes: v.notes };
+        }).sort(byDate),
+      };
+    },
+  );
+
+  tool(
+    "health_heart_rhythm",
+    "ECG recordings taken with the Fitbit ECG app (result classification such as normal sinus rhythm or atrial fibrillation, average heart rate) and irregular heart rhythm notifications. Shows what the device reported; it is not a diagnosis.",
+    { ...range },
+    async ({ start_date, end_date }) => {
+      const [s, e] = resolveRange(start_date, end_date, { defaultDays: 90, maxDays: 730 });
+      const r = await settle([
+        ["ecg", () => client.listPoints("electrocardiogram", "session", s, e)],
+        ["irregular_rhythm_notifications", () => client.listPoints("irregular-rhythm-notification", "session", s, e)],
+      ]);
+      return {
+        range: [s, e],
+        ecg: Array.isArray(r.ecg)
+          ? r.ecg.map((p) => { const v = payload(p, "electrocardiogram"); return { start: localTime(v.interval?.startTime), result: v.resultClassification, avg_hr_bpm: num(v.beatsPerMinuteAvg), lead: v.leadNumber, device: clean(v.medicalDeviceInfo) }; }).sort(byDate)
+          : r.ecg,
+        irregular_rhythm_notifications: Array.isArray(r.irregular_rhythm_notifications)
+          ? r.irregular_rhythm_notifications.map((p) => { const v = payload(p, "irregularRhythmNotification"); return { start: localTime(v.interval?.startTime), end: localTime(v.interval?.endTime), alert_windows: clean(v.alertWindows) }; }).sort(byDate)
+          : r.irregular_rhythm_notifications,
+        note: "Device-reported results only. Not medical advice; talk to a doctor about any rhythm finding.",
+      };
+    },
+  );
+
+  tool(
+    "health_mindfulness",
+    "Mindfulness and meditation sessions logged in the Fitbit / Google Health app (type, duration and, where available, heart rate during the session).",
+    range,
+    async ({ start_date, end_date }) => {
+      const [s, e] = resolveRange(start_date, end_date, { defaultDays: 30 });
+      const pts = await client.listPoints("mindfulness-session", "session", s, e);
+      return {
+        range: [s, e],
+        sessions: pts.map((p) => { const v = payload(p, "mindfulnessSession"); return { start: localTime(v.interval?.startTime), end: localTime(v.interval?.endTime), ...clean(strip(v, ["interval"])) }; }).sort(byDate),
+      };
+    },
+  );
+
+  tool(
+    "health_raw_data",
+    "Advanced: raw data points of any Google Health data type, for questions the other tools do not cover (e.g. floors per hour, sedentary periods, swim lengths, SpO2 samples, time in heart-rate zones). Returns cleaned records, newest last.",
+    {
+      data_type: z.enum(Object.keys(DATA_TYPES)).describe("Google Health data type."),
+      ...range,
+      limit: z.number().int().min(1).max(500).optional().describe("Max records returned (latest kept). Default 100."),
+    },
+    async ({ data_type, start_date, end_date, limit = 100 }) => {
+      const [s, e] = resolveRange(start_date, end_date, { maxDays: 90 });
+      const pts = await client.listPoints(data_type, DATA_TYPES[data_type], s, e, { maxPages: 5 });
+      const rows = pts.map((p) => {
+        const v = payload(p, data_type.replace(/-([a-z])/g, (_, c) => c.toUpperCase()));
+        return clean(strip(v, ["waveformSamples"]));
+      });
+      return { data_type, range: [s, e], total: rows.length, records: rows.slice(-limit) };
     },
   );
 

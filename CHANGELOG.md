@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (2026-12-10)
+
+- New tools: `health_body` (weight, body fat, height, BMI), `health_temperature` (nightly skin temperature, core temperature), `health_nutrition_and_hydration`, `health_blood_glucose`, `health_heart_rhythm` (ECG, irregular rhythm notifications), `health_mindfulness`, and `health_raw_data` for any of 36 data types.
+- `health_activity` adds floors, elevation gain, sedentary time and active calories.
+- `health_vo2max` adds individual readings and per-run VO2 max.
+- New read-only scopes: nutrition, ECG, irregular rhythm notifications, mindfulness. Existing users: add them in Google Cloud and reconnect.
+
 ## 1.0.0 (2026-12-10)
 
 First public release.

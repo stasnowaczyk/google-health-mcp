@@ -13,7 +13,7 @@ An unofficial, self-hosted [MCP](https://modelcontextprotocol.io) server that gi
 - 🚀 **One-click deploy.** Your own instance on Cloudflare Workers, free tier, no server to maintain. A local mode for Claude Desktop is included too.
 - 🔒 **Private by design.** Read-only scopes, no health data stored, sign-in token encrypted, only your Google account allowed in.
 - 🔄 **Built on the new Google Health API.** The legacy Fitbit Web API was switched off in November 2026; this uses its successor.
-- 🧠 **Answers, not raw dumps.** 11 tools that return compact summaries (sleep stages, HRV baselines, zones), so Claude stays fast and accurate.
+- 🧠 **Answers, not raw dumps.** 18 tools covering sleep, HRV, heart rate, SpO₂, temperature, body, nutrition, ECG and more, returning compact summaries (sleep stages, HRV baselines, zones), so Claude stays fast and accurate.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/stasnowaczyk/google-health-mcp)
 
@@ -67,7 +67,7 @@ sequenceDiagram
 
 | Path | Role |
 |---|---|
-| `src/core/` | Google Health API client (retries, error hints), 11 MCP tools, response formatting, date handling |
+| `src/core/` | Google Health API client (retries, error hints), 18 MCP tools, response formatting, date handling |
 | `src/remote/` | Cloudflare Worker: OAuth provider, Google sign-in handler, streamable HTTP MCP endpoint |
 | `src/local/` | Claude Desktop stdio server, setup wizard, macOS Keychain storage |
 | `health` | Wrapper script for the local mode (`./health setup`, `status`, `logout`) |
@@ -81,12 +81,21 @@ sequenceDiagram
 | `health_hrv` | Nightly HRV (RMSSD), deep-sleep RMSSD, non-REM heart rate |
 | `health_resting_heart_rate` | Daily resting heart rate |
 | `health_spo2_and_breathing` | Nightly SpO2 (avg/low/high) and breathing rate |
-| `health_activity` | Steps, distance, Active Zone Minutes, active minutes, calories |
+| `health_activity` | Steps, distance, floors, elevation gain, Active Zone Minutes, active minutes by intensity, sedentary time, active and total calories |
 | `health_heart_rate_zones` | Minutes per day in fat-burn / cardio / peak zones |
 | `health_heart_rate_intraday` | Heart rate through a day in fixed windows (avg/min/max) |
 | `health_workouts` | Exercise sessions: type, duration, distance, avg HR, pace, HR zones, cadence |
-| `health_vo2max` | Cardio fitness score (VO2 max), if your device records it |
+| `health_vo2max` | Cardio fitness score (VO2 max) with fitness level, individual readings and per-run VO2 max |
+| `health_body` | Weight, body fat %, height and BMI (smart scale or logged values) |
+| `health_temperature` | Nightly skin temperature variation from your baseline, core body temperature readings |
+| `health_nutrition_and_hydration` | Logged food and water: daily calories, macros and water, optionally each meal |
+| `health_blood_glucose` | Blood glucose readings (mg/dL and mmol/L) with meal timing |
+| `health_heart_rhythm` | ECG results and irregular rhythm notifications (device-reported, not a diagnosis) |
+| `health_mindfulness` | Mindfulness and meditation sessions |
+| `health_raw_data` | Advanced: raw records of any of 36 Google Health data types, for anything the tools above do not cover |
 | `health_connection_status` | Connection check |
+
+Tools return only what your device and apps record: a Fitbit without an ECG sensor returns no ECG data, weight appears only if you use a scale or log it, and so on.
 
 All dates are `YYYY-MM-DD`; a night of sleep belongs to the morning you woke up.
 
@@ -113,7 +122,7 @@ The legacy Fitbit Web API was shut down in 2026; this server uses the [Google He
 4. **Consent screen:** <https://console.cloud.google.com/auth/overview> → *Get started*. App name `Health MCP for Google Health` (Google does not allow app names that start with its product names), your email, audience **External**.
 5. **Test user:** <https://console.cloud.google.com/auth/audience> → *Test users* → add your Gmail.
 6. **Scopes:** <https://console.cloud.google.com/auth/scopes> → *Add or remove scopes* → filter "Google Health API" → tick
-   `googlehealth.sleep.readonly`, `googlehealth.activity_and_fitness.readonly`, `googlehealth.health_metrics_and_measurements.readonly` → *Update* → *Save*.
+   all seven read-only scopes: `googlehealth.sleep.readonly`, `googlehealth.activity_and_fitness.readonly`, `googlehealth.health_metrics_and_measurements.readonly`, `googlehealth.nutrition.readonly`, `googlehealth.ecg.readonly`, `googlehealth.irn.readonly`, `googlehealth.mindfulness.readonly` → *Update* → *Save*.
 7. **OAuth client:** <https://console.cloud.google.com/auth/clients/create> → type **Web application** → under *Authorized redirect URIs* add:
    - local: `http://localhost:8765/oauth/callback`
    - remote: `https://<your-worker>.workers.dev/callback` (add it after Step 2A, when you know the URL)

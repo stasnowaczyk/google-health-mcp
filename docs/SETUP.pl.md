@@ -10,6 +10,10 @@ Pytaj Claude'a normalnie, po polsku:
 - „Pokaż HRV i tętno spoczynkowe z ostatnich 2 tygodni.”
 - „Ile miałem kroków i minut w strefach w listopadzie?”
 - „Jakie treningi zapisał zegarek w tym tygodniu?”
+- „Jak zmieniała się moja waga i tkanka tłuszczowa od września?”
+- „Czy temperatura skóry w nocy była podwyższona w tym tygodniu?”
+
+Dostępne dane: sen, HRV, tętno spoczynkowe i w ciągu dnia, strefy tętna, SpO₂, częstość oddechu, temperatura skóry, aktywność (kroki, dystans, piętra, przewyższenia, kalorie, czas siedzenia), treningi, VO₂ max, waga, tkanka tłuszczowa, BMI, jedzenie i woda, glukoza, EKG, powiadomienia o nieregularnym rytmie i sesje mindfulness. Narzędzie zwraca tylko to, co mierzy Twoje urządzenie albo co wpisujesz w aplikacji.
 
 Sen jest przypisany do dnia, w którym się obudziłeś. Dane pojawiają się po synchronizacji opaski z aplikacją na telefonie.
 
@@ -28,7 +32,7 @@ Sen jest przypisany do dnia, w którym się obudziłeś. Dane pojawiają się po
    - Twój e-mail,
    - odbiorcy: **Zewnętrzni**.
 5. Na <https://console.cloud.google.com/auth/audience> → **Użytkownicy testowi** dodaj swój Gmail.
-6. Dodaj zakresy na <https://console.cloud.google.com/auth/scopes> → **Dodaj lub usuń zakresy** → filtr „Google Health API”. Zaznacz `sleep.readonly`, `activity_and_fitness.readonly` i `health_metrics_and_measurements.readonly` → Aktualizuj → Zapisz.
+6. Dodaj zakresy na <https://console.cloud.google.com/auth/scopes> → **Dodaj lub usuń zakresy** → filtr „Google Health API”. Zaznacz wszystkie siedem zakresów tylko do odczytu: `sleep.readonly`, `activity_and_fitness.readonly`, `health_metrics_and_measurements.readonly`, `nutrition.readonly`, `ecg.readonly`, `irn.readonly`, `mindfulness.readonly` → Aktualizuj → Zapisz.
 7. Utwórz klucz na <https://console.cloud.google.com/auth/clients/create> → typ **Aplikacja internetowa**. W polu **Autoryzowane URI przekierowania** dodaj:
    - dla wersji lokalnej: `http://localhost:8765/oauth/callback`,
    - dla wersji zdalnej: `https://<twój-worker>.workers.dev/callback`. Ten adres dodasz po kroku 2A.
