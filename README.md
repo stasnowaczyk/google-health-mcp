@@ -2,6 +2,7 @@
 
 [![Tests](https://github.com/stasnowaczyk/google-health-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/stasnowaczyk/google-health-mcp/actions/workflows/test.yml)
 [![Glama score](https://glama.ai/mcp/servers/stasnowaczyk/google-health-mcp/badges/score.svg)](https://glama.ai/mcp/servers/stasnowaczyk/google-health-mcp)
+[![npm](https://img.shields.io/npm/v/@stasnowaczyk/google-health-mcp?logo=npm&color=cb3837)](https://www.npmjs.com/package/@stasnowaczyk/google-health-mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-server-6f42c1)
@@ -73,8 +74,9 @@ sequenceDiagram
 |---|---|
 | `src/core/` | Google Health API client (retries, error hints), 19 MCP tools, response formatting, date handling |
 | `src/remote/` | Cloudflare Worker: OAuth provider, Google sign-in handler, streamable HTTP MCP endpoint |
-| `src/local/` | Claude Desktop stdio server, setup wizard, macOS Keychain storage |
-| `health` | Wrapper script for the local mode (`./health setup`, `status`, `logout`) |
+| `src/local/` | Claude Desktop stdio server, setup wizard, macOS Keychain storage; `cli.js` is the npm/npx entry point |
+| `health` | Wrapper script for the local mode from a clone (`./health setup`, `status`, `logout`) |
+| `server.json` | Listing for the official [MCP Registry](https://registry.modelcontextprotocol.io) |
 
 ## Tools
 
@@ -200,6 +202,8 @@ npm start           # local stdio server
 ```
 
 Code layout: `src/core` (Google Health API client, formatting, MCP tools; runtime-agnostic), `src/local` (stdio server, Keychain, setup wizard), `src/remote` (Cloudflare Worker, OAuth).
+
+**Releasing:** bump the version in `package.json`, `server.json`, `src/local/server.js` and `src/remote/index.js`, add a `CHANGELOG.md` entry, then `npm publish`, `mcp-publisher publish` and `npm run deploy`.
 
 ## License
 
