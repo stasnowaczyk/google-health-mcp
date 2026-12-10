@@ -17,6 +17,8 @@ An unofficial, self-hosted [MCP](https://modelcontextprotocol.io) server that gi
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/stasnowaczyk/google-health-mcp)
 
+<p align="center"><img src="docs/demo-phone.png" alt="Claude mobile app answering &quot;How was my week?&quot; using Google Health data" width="420"></p>
+
 > 🇵🇱 Instrukcja po polsku: [docs/SETUP.pl.md](docs/SETUP.pl.md)
 
 Ask Claude things like:
