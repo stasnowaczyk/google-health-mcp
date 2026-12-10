@@ -28,7 +28,7 @@ async function cookieKey(env) {
 
 const SERVER_INFO = {
   name: "Google Health MCP",
-  description: "Read-only access to your Google Health data (Fitbit, Pixel Watch): sleep, HRV, resting heart rate, activity, heart-rate zones, SpO2, breathing rate and workouts.",
+  description: "Read-only access to your Google Health data (Fitbit, Pixel Watch): sleep, HRV, resting heart rate, activity, heart-rate zones, SpO2, breathing rate and workouts. When you ask Claude a question, the matching data is fetched from Google and sent to Claude (Anthropic) to answer it. Nothing is stored except an encrypted sign-in token. By approving and signing in with Google you consent to this. Unofficial; not affiliated with Google. Not a medical device.",
 };
 
 const page = (title, body, status = 200) =>

@@ -10,7 +10,7 @@ With your consent, the software reads from the Google Health API: sleep, heart r
 
 ## How it is used
 
-Data is fetched only when you, through Claude, ask for it, and is returned only to the Claude session you connected. It is not used for any other purpose, not sold, not shared with third parties and not used for advertising or to train models by this software.
+Data is fetched only when you, through Claude, ask for it, and is sent only to the Claude session you connected. That transfer to Anthropic (the provider of Claude) is the purpose of the software and happens only with your consent, given when you approve the connection and sign in with Google. The data is not used for any other purpose, not sold, not shared with anyone else, and not used for advertising, credit or lending decisions, or to train models by this software. No person reads your data.
 
 ## Storage
 
@@ -20,11 +20,18 @@ Data is fetched only when you, through Claude, ask for it, and is returned only 
 
 ## Your control
 
+When you revoke access or delete your Google account, the stored token stops working and no health data remains, because none is stored.
+
+
 You can revoke access at any time at <https://myaccount.google.com/permissions>, by disconnecting the connector in Claude, or with `./health logout` (local mode). Revoking access makes the stored token useless.
 
 ## Google API Services User Data Policy
 
-Use and transfer of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
+Use and transfer of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements, and to the [Google Health API Developer and User Data Policy](https://developers.google.com/health/policies/health-api-developer-user-data-policy).
+
+## Not medical advice
+
+The software only relays data your device recorded. It is not a medical device and does not diagnose, treat or prevent any condition. Talk to a doctor about health decisions.
 
 ## Contact
 

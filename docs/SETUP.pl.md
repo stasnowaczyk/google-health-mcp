@@ -86,3 +86,7 @@ Zaloguj się w przeglądarce, potem zamknij Claude Desktop przez **⌘Q** i otw�
 | Google po publikacji pisze „Your app requires verification” | To normalne przy danych zdrowotnych. **Nie** wysyłaj do weryfikacji i **nie** dodawaj logo, bo logo wymusza weryfikację. Do własnego użytku wszystko działa. |
 | Brak danych z dzisiaj | Zsynchronizuj opaskę w aplikacji na telefonie. |
 | „Access denied” | Twojego Gmaila nie ma w `ALLOWED_EMAILS`. |
+
+## Zastrzeżenia
+
+Projekt jest nieoficjalny i niezależny. Nie jest powiązany z Google, Fitbit ani Anthropic. Nazwy Google, Google Health, Fitbit i Claude są znakami towarowymi ich właścicieli i służą tu tylko do opisu, z czym program współpracuje. To nie jest wyrób medyczny i nie daje porad medycznych. Wdrażając własną kopię, tworzysz własną aplikację w Google Cloud i odpowiadasz za przestrzeganie [warunków Google Health API](https://developers.google.com/health/policies/health-api-developer-terms-and-conditions). Program służy do odczytu własnych danych, nie do zbierania danych innych osób.

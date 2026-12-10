@@ -180,4 +180,8 @@ Code layout: `src/core` (Google Health API client, formatting, MCP tools; runtim
 
 ## License
 
-MIT. Not affiliated with or endorsed by Google or Fitbit. Fitbit and Google Health are trademarks of Google LLC. `src/remote/workers-oauth-utils.ts` is adapted from [Cloudflare's MCP demos](https://github.com/cloudflare/ai) (MIT).
+MIT, provided as is with no warranty (see [LICENSE](LICENSE)).
+
+**Disclaimer.** This is an independent, unofficial project. It is not affiliated with, endorsed by or sponsored by Google, Fitbit or Anthropic. Google, Google Health, Fitbit and Pixel are trademarks of Google LLC; Claude is a trademark of Anthropic. The names are used only to describe what the software works with.
+
+It is **not a medical device** and gives no medical advice. When you deploy it, you create your own Google Cloud app and are responsible for following the [Google Health API Developer Terms](https://developers.google.com/health/policies/health-api-developer-terms-and-conditions) and [User Data Policy](https://developers.google.com/health/policies/health-api-developer-user-data-policy). It is designed for reading your own data; do not use it to collect other people's data, for research, or in a clinical setting. `src/remote/workers-oauth-utils.ts` is adapted from [Cloudflare's MCP demos](https://github.com/cloudflare/ai) (MIT).
