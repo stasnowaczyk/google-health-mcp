@@ -91,7 +91,7 @@ function waitForCode(state) {
     const srv = { close: () => servers.forEach((s) => s.close()) };
     setTimeout(() => {
       srv.close();
-      reject(new Error("No sign-in within 5 minutes. Run ./health setup again."));
+      reject(new Error("No sign-in within 5 minutes. Run: npx -y @stasnowaczyk/google-health-mcp setup"));
     }, 5 * 60_000).unref();
   });
 }
@@ -136,7 +136,7 @@ function registerInClaude() {
 async function status() {
   const s = await loadSecrets();
   if (!s?.refreshToken) {
-    say(c.r("✗ Not connected.") + " Run: ./health setup");
+    say(c.r("✗ Not connected.") + " Run: npx -y @stasnowaczyk/google-health-mcp setup");
     return;
   }
   try {
@@ -146,7 +146,7 @@ async function status() {
     say(c.r("✗ ") + e.message);
   }
   const cfg = fs.existsSync(CLAUDE_CONFIG_PATH) ? JSON.parse(fs.readFileSync(CLAUDE_CONFIG_PATH, "utf8")) : {};
-  say(cfg.mcpServers?.[CLAUDE_SERVER_KEY] ? c.g("✓ Registered in Claude Desktop") : c.r("✗ Not in Claude Desktop") + " (run ./health setup)");
+  say(cfg.mcpServers?.[CLAUDE_SERVER_KEY] ? c.g("✓ Registered in Claude Desktop") : c.r("✗ Not in Claude Desktop") + " (run: npx -y @stasnowaczyk/google-health-mcp setup)");
 }
 
 async function logout() {
