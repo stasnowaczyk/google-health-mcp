@@ -309,7 +309,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
 
   tool(
     "health_activity",
-    "Daily activity totals: steps, distance (km), floors, elevation gain (m), Active Zone Minutes, active minutes by intensity, sedentary time, active and total calories.",
+    "Daily activity totals: steps, distance (km), floors, elevation gain (m), Active Zone Minutes, active minutes by intensity, sedentary time, active and total calories. Use for questions about how active someone was, step goals or calorie burn over days or weeks (default last 7 days, up to 90). For individual workouts use health_workouts; for minutes per heart-rate zone use health_heart_rate_zones.",
     range,
     async ({ start_date, end_date }) => {
       const [s, e] = resolveRange(start_date, end_date, { maxDays: 90 });
@@ -319,7 +319,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
 
   tool(
     "health_heart_rate_zones",
-    "Minutes per day in Fitbit heart-rate zones (fat burn, cardio, peak) and total Active Zone Minutes (cardio/peak count double).",
+    "Minutes per day in Fitbit heart-rate zones (fat burn, cardio, peak) and total Active Zone Minutes (cardio/peak count double). Use to judge training intensity or weekly Active Zone Minutes goals (default last 7 days, up to 31). For heart rate within a single day use health_heart_rate_intraday.",
     range,
     async ({ start_date, end_date }) => {
       const [s, e] = resolveRange(start_date, end_date, { maxDays: 31 });
@@ -354,7 +354,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
 
   tool(
     "health_vo2max",
-    "Cardio fitness (estimated VO2 max, ml/kg/min): daily score with fitness level, individual VO2 max readings and per-run VO2 max where the device records them.",
+    "Cardio fitness (estimated VO2 max, ml/kg/min): daily score with fitness level, individual VO2 max readings and per-run VO2 max where the device records them. Use to track aerobic fitness trends over weeks (default last 30 days); it changes slowly, so compare across weeks rather than days.",
     range,
     async ({ start_date, end_date }) => {
       const [s, e] = resolveRange(start_date, end_date, { defaultDays: 30 });
@@ -408,7 +408,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
 
   tool(
     "health_temperature",
-    "Nightly skin temperature measured during sleep (variation from your personal baseline, in °C) and any logged core body temperature readings. A sustained rise can come with illness, alcohol, heat or the menstrual cycle.",
+    "Nightly skin temperature measured during sleep (variation from your personal baseline, in °C) and any logged core body temperature readings. Use when checking for early signs of illness or poor recovery (default last 14 days). A sustained rise can come with illness, alcohol, heat or the menstrual cycle; one warm night alone means little.",
     range,
     async ({ start_date, end_date }) => {
       const [s, e] = resolveRange(start_date, end_date, { defaultDays: 14 });
@@ -428,7 +428,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
 
   tool(
     "health_blood_glucose",
-    "Blood glucose readings (mg/dL and mmol/L) with meal timing and source, if logged in the Google Health app or synced from a glucose meter.",
+    "Blood glucose readings (mg/dL and mmol/L) with meal timing and source, if logged in the Google Health app or synced from a glucose meter. Use for questions about glucose levels or how they relate to meals (default last 14 days). Returns an empty list if nothing was logged; values are as recorded, not medical advice.",
     range,
     async ({ start_date, end_date }) => {
       const [s, e] = resolveRange(start_date, end_date, { defaultDays: 14 });
@@ -469,7 +469,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
 
   tool(
     "health_mindfulness",
-    "Mindfulness and meditation sessions logged in the Fitbit / Google Health app (type, duration and, where available, heart rate during the session).",
+    "Mindfulness and meditation sessions logged in the Fitbit / Google Health app (type, duration and, where available, heart rate during the session). Use for questions about meditation habits or relaxation sessions (default last 30 days). Returns an empty list if none were logged.",
     range,
     async ({ start_date, end_date }) => {
       const [s, e] = resolveRange(start_date, end_date, { defaultDays: 30 });
