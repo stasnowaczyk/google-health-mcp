@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 (2026-12-10)
+
+- Published to npm as `@stasnowaczyk/google-health-mcp`: local mode now installs with `npx -y @stasnowaczyk/google-health-mcp setup`, no clone needed.
+- Listed in the official MCP Registry as `io.github.stasnowaczyk/google-health-mcp`.
+- Project page: https://stasnowaczyk.github.io/google-health-mcp/
+
 ## 1.2.0 (2026-12-10)
 
 - New tool `health_workout_route`: GPS route of a workout (distance, elevation gain, bounds, track points) via the TCX export.

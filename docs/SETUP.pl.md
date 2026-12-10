@@ -62,16 +62,15 @@ Gotowe. Connector działa też w aplikacji Claude na telefonie.
 
 ## Krok 2B: wersja lokalna (Mac)
 
+Potrzebny Node.js 20+. Nie trzeba niczego klonować:
+
 ```bash
-git clone https://github.com/stasnowaczyk/google-health-mcp && cd google-health-mcp
-./health setup ~/Downloads/client_secret_*.json
+npx -y @stasnowaczyk/google-health-mcp setup ~/Downloads/client_secret_*.json
 ```
 
 Zaloguj się w przeglądarce, potem zamknij Claude Desktop przez **⌘Q** i otwórz go ponownie.
 
-- `./health status` sprawdza połączenie,
-- `./health setup` loguje ponownie,
-- `./health logout` cofa dostęp.
+Ta sama komenda z `status` sprawdza połączenie, z `setup` loguje ponownie, a z `logout` cofa dostęp.
 
 ## Koszty i limity
 
@@ -83,7 +82,7 @@ Zaloguj się w przeglądarce, potem zamknij Claude Desktop przez **⌘Q** i otw�
 
 | Objaw | Co zrobić |
 |---|---|
-| „access expired or was revoked” | Wersja zdalna: rozłącz i połącz connector ponownie. Wersja lokalna: `./health setup`. |
+| „access expired or was revoked” | Wersja zdalna: rozłącz i połącz connector ponownie. Wersja lokalna: uruchom `setup` ponownie. |
 | „not linked to Google Health” | Zaloguj się tym samym kontem Google w aplikacji na telefonie. |
 | `redirect_uri_mismatch` | Adres przekierowania w Google musi się zgadzać co do znaku. Nowy adres zaczyna działać po ok. 5 minutach, więc odczekaj i spróbuj ponownie. |
 | Wdrożenie się nie udaje: brak subdomeny `workers.dev` | Nowe konto Cloudflare jej nie ma. W panelu kliknij raz *Workers & Pages → Create → Start with Hello World → Deploy*, co nada subdomenę. Potem usuń ten worker i wdróż ponownie. |

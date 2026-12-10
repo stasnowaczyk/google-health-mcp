@@ -21,6 +21,7 @@ import { exchangeCode, getAccessToken, REAUTH_HINT } from "./auth.js";
 const { getIdentity } = createClient({ getAccessToken, reauthHint: REAUTH_HINT });
 
 const SERVER_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), "server.js");
+const PACKAGE_NAME = JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8")).name;
 
 const c = { g: (s) => `\x1b[32m${s}\x1b[0m`, r: (s) => `\x1b[31m${s}\x1b[0m`, b: (s) => `\x1b[1m${s}\x1b[0m`, d: (s) => `\x1b[2m${s}\x1b[0m` };
 const say = (s = "") => console.log(s);
@@ -122,7 +123,11 @@ function registerInClaude() {
     fs.mkdirSync(path.dirname(CLAUDE_CONFIG_PATH), { recursive: true });
   }
   cfg.mcpServers ||= {};
-  cfg.mcpServers[CLAUDE_SERVER_KEY] = { command: process.execPath, args: [SERVER_PATH] };
+  // Run via npx: the npx cache can be cleared, so point Claude at the published package instead of a cached path.
+  const viaNpx = SERVER_PATH.includes(`${path.sep}_npx${path.sep}`);
+  cfg.mcpServers[CLAUDE_SERVER_KEY] = viaNpx
+    ? { command: path.join(path.dirname(process.execPath), "npx"), args: ["-y", PACKAGE_NAME] }
+    : { command: process.execPath, args: [SERVER_PATH] };
   fs.writeFileSync(CLAUDE_CONFIG_PATH, JSON.stringify(cfg, null, 2) + "\n");
 }
 

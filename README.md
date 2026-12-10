@@ -161,20 +161,21 @@ npm run deploy
 
 ## Step 2B: Local (Claude Desktop on macOS)
 
+Needs Node.js 20+. No clone needed:
+
 ```bash
-git clone https://github.com/stasnowaczyk/google-health-mcp && cd google-health-mcp
-./health setup ~/Downloads/client_secret_*.json
+npx -y @stasnowaczyk/google-health-mcp setup ~/Downloads/client_secret_*.json
 ```
 
 A browser opens: sign in, tick every permission. The script stores tokens in the macOS Keychain and registers the server in Claude Desktop. Quit Claude Desktop (⌘Q) and reopen it.
 
-`./health status` checks the connection, `./health setup` signs in again, `./health logout` revokes access.
+Run the same command with `status` to check the connection, `setup` to sign in again, or `logout` to revoke access. Working from a clone instead? `./health setup | status | logout` does the same.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| "access expired or was revoked" | Remote: disconnect and reconnect the connector. Local: `./health setup`. Happens every 7 days until you publish the Google app. |
+| "access expired or was revoked" | Remote: disconnect and reconnect the connector. Local: run `setup` again. Happens every 7 days until you publish the Google app. |
 | "not linked to Google Health" | Sign in to the Fitbit / Google Health phone app with the same Google account. |
 | `redirect_uri_mismatch` | The redirect URI in Google Cloud must match exactly (Step 1.7). A newly added URI can take 5+ minutes to start working: wait and retry. |
 | Deploy fails: no `workers.dev` subdomain | New Cloudflare accounts have none yet. In the dashboard, *Workers & Pages → Create → Start with Hello World → Deploy* once (this assigns one), then delete that worker and deploy again. |

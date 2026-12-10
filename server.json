@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.stasnowaczyk/google-health-mcp",
+  "title": "Google Health MCP",
+  "description": "Fitbit and Pixel Watch data from the Google Health API: sleep, HRV, heart rate, workouts and more.",
+  "repository": {
+    "url": "https://github.com/stasnowaczyk/google-health-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://stasnowaczyk.github.io/google-health-mcp/",
+  "version": "1.3.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@stasnowaczyk/google-health-mcp",
+      "version": "1.3.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
