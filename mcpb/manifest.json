@@ -1,0 +1,150 @@
+{
+  "manifest_version": "0.3",
+  "name": "google-health-mcp",
+  "display_name": "Google Health MCP (unofficial)",
+  "version": "1.4.0",
+  "description": "Your Fitbit and Pixel Watch data in Claude: sleep, HRV, resting heart rate, activity, workouts and more. Read-only.",
+  "long_description": "Unofficial, open-source connector for the Google Health API. Ask Claude about your sleep stages, HRV, resting heart rate, SpO2, steps, Active Zone Minutes, workouts (with GPS routes), VO2 max, ECG, body and nutrition data. Read-only: it never writes to your account. Tokens are stored in the macOS Keychain and data goes straight from Google to Claude on your Mac.\n\nBefore installing, create your own free Google Cloud OAuth client (about 5 minutes, see the setup guide). After installing, the first question opens a Google sign-in page in your browser. Not affiliated with Google.",
+  "author": {
+    "name": "Staś Nowaczyk",
+    "url": "https://github.com/stasnowaczyk"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stasnowaczyk/google-health-mcp"
+  },
+  "homepage": "https://stasnowaczyk.github.io/google-health-mcp/",
+  "documentation": "https://github.com/stasnowaczyk/google-health-mcp#readme",
+  "support": "https://github.com/stasnowaczyk/google-health-mcp/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/src/local/server.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/src/local/server.js"
+      ],
+      "env": {
+        "GOOGLE_CLIENT_ID": "${user_config.google_client_id}",
+        "GOOGLE_CLIENT_SECRET": "${user_config.google_client_secret}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "health_daily_overview",
+      "description": "One-call recovery snapshot for a day: last night's sleep (duration, stages, efficiency), HRV, resting HR, SpO2, breathing rate, steps and Active Zone Minutes, plus a 7-day baseline for HRV and resting HR."
+    },
+    {
+      "name": "health_sleep",
+      "description": "Sleep sessions per night: bed/wake times, time asleep, awake time, efficiency, minutes and % in light/deep/REM, awakenings."
+    },
+    {
+      "name": "health_hrv",
+      "description": "Daily heart rate variability (RMSSD in ms, measured during sleep), deep-sleep RMSSD and non-REM heart rate."
+    },
+    {
+      "name": "health_resting_heart_rate",
+      "description": "Daily resting heart rate (bpm)."
+    },
+    {
+      "name": "health_spo2_and_breathing",
+      "description": "Nightly blood oxygen (SpO2 average/low/high %) and breathing rate (breaths per minute during sleep)."
+    },
+    {
+      "name": "health_activity",
+      "description": "Daily activity totals: steps, distance (km), floors, elevation gain (m), Active Zone Minutes, active minutes by intensity, sedentary time, active and total calories."
+    },
+    {
+      "name": "health_heart_rate_zones",
+      "description": "Minutes per day in Fitbit heart-rate zones (fat burn, cardio, peak) and total Active Zone Minutes (cardio/peak count double)."
+    },
+    {
+      "name": "health_heart_rate_intraday",
+      "description": "Heart rate through one day in fixed windows (avg/min/max per window)."
+    },
+    {
+      "name": "health_workouts",
+      "description": "Workouts / exercise sessions recorded by Fitbit: type, duration, distance, average HR, calories, pace, time in HR zones, cadence, and whether GPS was recorded (see health_workout_route)."
+    },
+    {
+      "name": "health_vo2max",
+      "description": "Cardio fitness (estimated VO2 max, ml/kg/min): daily score with fitness level, individual VO2 max readings and per-run VO2 max where the device records them."
+    },
+    {
+      "name": "health_workout_route",
+      "description": "GPS route of a workout recorded with GPS (run, ride, walk, open-water swim): start and end point, distance, elevation gain, map bounds and a thinned list of track points (lat/lon/altitude)."
+    },
+    {
+      "name": "health_body",
+      "description": "Body measurements: weight (kg), body fat (%), height and BMI."
+    },
+    {
+      "name": "health_temperature",
+      "description": "Nightly skin temperature measured during sleep (variation from your personal baseline, in °C) and any logged core body temperature readings."
+    },
+    {
+      "name": "health_nutrition_and_hydration",
+      "description": "Food and water logged in the Fitbit / Google Health app (or synced from apps connected to it): daily calories, macros and water intake."
+    },
+    {
+      "name": "health_blood_glucose",
+      "description": "Blood glucose readings (mg/dL and mmol/L) with meal timing and source, if logged in the Google Health app or synced from a glucose meter."
+    },
+    {
+      "name": "health_heart_rhythm",
+      "description": "ECG recordings taken with the Fitbit ECG app (result classification such as normal sinus rhythm or atrial fibrillation, average heart rate) and irregular heart rhythm notifications."
+    },
+    {
+      "name": "health_mindfulness",
+      "description": "Mindfulness and meditation sessions logged in the Fitbit / Google Health app (type, duration and, where available, heart rate during the session)."
+    },
+    {
+      "name": "health_raw_data",
+      "description": "Advanced: raw data points of any Google Health data type, for questions the other tools do not cover (e.g."
+    },
+    {
+      "name": "health_connection_status",
+      "description": "Checks the Fitbit / Google Health connection (signed in, token works)."
+    }
+  ],
+  "tools_generated": false,
+  "keywords": [
+    "fitbit",
+    "pixel watch",
+    "google health",
+    "sleep",
+    "hrv",
+    "heart rate",
+    "health",
+    "wearables"
+  ],
+  "license": "MIT",
+  "privacy_policies": [
+    "https://github.com/stasnowaczyk/google-health-mcp/blob/main/PRIVACY.md"
+  ],
+  "user_config": {
+    "google_client_id": {
+      "type": "string",
+      "title": "Google OAuth Client ID",
+      "description": "From your own Google Cloud OAuth client (ends with .apps.googleusercontent.com). Its authorized redirect URI must be http://localhost:8765/oauth/callback. See the setup guide.",
+      "required": true
+    },
+    "google_client_secret": {
+      "type": "string",
+      "title": "Google OAuth Client Secret",
+      "description": "Client secret of the same OAuth client. Stored securely by Claude Desktop.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin"
+    ],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  }
+}

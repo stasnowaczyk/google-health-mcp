@@ -13,14 +13,14 @@
 An unofficial, self-hosted [MCP](https://modelcontextprotocol.io) server that gives Claude read-only access to your **Google Health** data: Fitbit, Pixel Watch and anything else that syncs to the Google Health app. One-click deploy to Cloudflare's free tier.
 
 - 📱 **Works everywhere Claude does.** Remote MCP with OAuth, so it runs in Claude on iOS, Android, web and desktop, not just on one computer.
-- 🚀 **One-click deploy.** Your own instance on Cloudflare Workers, free tier, no server to maintain. A local mode for Claude Desktop is included too.
+- 🚀 **One-click deploy.** Your own instance on Cloudflare Workers, free tier, no server to maintain. Or install it in Claude Desktop with one click.
 - 🔒 **Private by design.** Read-only scopes, no health data stored, sign-in token encrypted, only your Google account allowed in.
 - 🔄 **Built on the new Google Health API.** The legacy Fitbit Web API was switched off in November 2026; this uses its successor.
 - 🧠 **Answers, not raw dumps.** 19 tools covering sleep, HRV, heart rate, SpO₂, temperature, body, nutrition, ECG, GPS routes and more, returning compact summaries (sleep stages, HRV baselines, zones), so Claude stays fast and accurate.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/stasnowaczyk/google-health-mcp)
 
-<p align="center"><img src="docs/demo-phone.png" alt="Claude mobile app answering &quot;How was my week?&quot; using Google Health data" width="420"></p>
+<p align="center"><img src="docs/demo.svg" alt="Animated demo: Claude answers &quot;How was my week?&quot; with sleep, HRV, resting heart rate and steps from Google Health" width="640"></p>
 
 > 🇵🇱 Instrukcja po polsku: [docs/SETUP.pl.md](docs/SETUP.pl.md)
 
@@ -113,7 +113,7 @@ All dates are `YYYY-MM-DD`; a night of sleep belongs to the morning you woke up.
 | Works in | Claude web, **mobile**, desktop, Projects | Claude Desktop on your Mac |
 | Runs on | Your own free Cloudflare Worker | Your Mac |
 | Tokens stored | Encrypted in your Worker's KV | macOS Keychain |
-| Setup | ~20 min, no terminal needed | ~10 min, one terminal command |
+| Setup | ~20 min, no terminal needed | ~10 min, one-click extension or one terminal command |
 
 Each person deploys **their own** instance with **their own** Google Cloud app, so your health data only ever flows Google → your server → Claude.
 
@@ -163,7 +163,9 @@ npm run deploy
 
 ## Step 2B: Local (Claude Desktop on macOS)
 
-Needs Node.js 20+. No clone needed:
+**One click (easiest):** download [`google-health-mcp.mcpb`](https://github.com/stasnowaczyk/google-health-mcp/releases/latest/download/google-health-mcp.mcpb) and double-click it. Claude Desktop opens an install screen: paste the Client ID and Client Secret from the JSON (Step 1.7) and click *Install*. The first time you ask about your health data, a Google sign-in page opens in your browser: sign in, tick every permission, then ask again. No terminal or Node.js install needed.
+
+**Or from the terminal.** Needs Node.js 20+. No clone needed:
 
 ```bash
 npx -y @stasnowaczyk/google-health-mcp setup ~/Downloads/client_secret_*.json
@@ -203,7 +205,7 @@ npm start           # local stdio server
 
 Code layout: `src/core` (Google Health API client, formatting, MCP tools; runtime-agnostic), `src/local` (stdio server, Keychain, setup wizard), `src/remote` (Cloudflare Worker, OAuth).
 
-**Releasing:** bump the version in `package.json`, `server.json`, `src/local/server.js` and `src/remote/index.js`, add a `CHANGELOG.md` entry, then `npm publish`, `mcp-publisher publish` and `npm run deploy`.
+**Releasing:** bump the version in `package.json`, `server.json`, `mcpb/manifest.json`, `src/local/server.js` and `src/remote/index.js`, add a `CHANGELOG.md` entry, then `npm publish`, `mcp-publisher publish`, `npm run deploy` and `./mcpb/build.sh` (attach `dist/google-health-mcp.mcpb` to the GitHub release).
 
 ## License
 

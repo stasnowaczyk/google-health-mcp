@@ -84,3 +84,8 @@ export async function getAccessToken({ forceRefresh = false } = {}) {
   }
   return (await refreshing).accessToken;
 }
+
+/** Forget the in-memory tokens, e.g. after a new sign-in saved fresh ones to the Keychain. */
+export function resetTokenCache() {
+  cached = null;
+}

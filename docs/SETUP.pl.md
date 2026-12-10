@@ -62,7 +62,9 @@ Gotowe. Connector działa też w aplikacji Claude na telefonie.
 
 ## Krok 2B: wersja lokalna (Mac)
 
-Potrzebny Node.js 20+. Nie trzeba niczego klonować:
+**Jednym kliknięciem (najprościej):** pobierz [`google-health-mcp.mcpb`](https://github.com/stasnowaczyk/google-health-mcp/releases/latest/download/google-health-mcp.mcpb) i kliknij go dwa razy. Claude Desktop pokaże ekran instalacji: wklej Client ID i Client Secret z pliku JSON (Krok 1) i kliknij *Install*. Przy pierwszym pytaniu o dane zdrowotne otworzy się strona logowania Google: zaloguj się, zaznacz wszystkie uprawnienia i zapytaj jeszcze raz. Nie potrzeba terminala ani Node.js.
+
+**Albo z terminala.** Potrzebny Node.js 20+. Nie trzeba niczego klonować:
 
 ```bash
 npx -y @stasnowaczyk/google-health-mcp setup ~/Downloads/client_secret_*.json

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 (2026-12-10)
+
+- One-click install for Claude Desktop on macOS: download `google-health-mcp.mcpb` from the latest release and double-click it. Paste your OAuth Client ID and Secret, and the first question opens the Google sign-in page in your browser.
+- Animated demo at the top of the README.
+
 ## 1.3.1 (2026-12-10)
 
 - Clearer descriptions for six tools (activity, heart rate zones, VO2 max, temperature, blood glucose, mindfulness): when to use each one and its default date range.
