@@ -66,9 +66,14 @@ jobs:
 
       - name: Deploy
         id: deploy
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          WORKER_URL: ${{ vars.WORKER_URL }}
         run: |
-          npx wrangler deploy --message "${GITHUB_SHA::7} ${{ github.event.head_commit.message || 'manual deploy' }}" 2>&1 | tee deploy.log
-          url="${{ vars.WORKER_URL }}"
+          set -o pipefail
+          subject=$(printf '%s' "${COMMIT_MSG:-manual deploy}" | head -1 | cut -c1-80)
+          npx wrangler deploy --message "${GITHUB_SHA::7} $subject" 2>&1 | tee deploy.log
+          url="$WORKER_URL"
           [ -n "$url" ] || url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
