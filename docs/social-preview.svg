@@ -1,77 +1,119 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f6f8fd"/>
-      <stop offset="1" stop-color="#dfe8fb"/>
+      <stop offset="0" stop-color="#f7f9fe"/>
+      <stop offset="1" stop-color="#dde7fb"/>
     </linearGradient>
-    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#5b8def"/>
-      <stop offset="1" stop-color="#2fb6a8"/>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5a3a48"/>
+      <stop offset=".5" stop-color="#2f1d26"/>
+      <stop offset="1" stop-color="#4a2f3b"/>
     </linearGradient>
-    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#3b5bb0" flood-opacity=".18"/>
+    <linearGradient id="hrvfill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#34a853" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#34a853" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="sh" x="-30%" y="-20%" width="160%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#28407a" flood-opacity=".22"/>
+    </filter>
+    <filter id="sh2" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#28407a" flood-opacity=".18"/>
     </filter>
   </defs>
   <rect width="1280" height="640" fill="url(#bg)"/>
 
-  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <g font-family="-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Helvetica,Arial,sans-serif">
+    <!-- copy -->
     <text x="80" y="248" fill="#1f2430" font-size="88" font-weight="800" letter-spacing="-2">Google Health</text>
-    <text x="80" y="346" fill="#3b6fe0" font-size="88" font-weight="800" letter-spacing="-2">MCP</text>
+    <text x="80" y="346" fill="#1a73e8" font-size="88" font-weight="800" letter-spacing="-2">MCP</text>
     <text x="82" y="414" fill="#3c4458" font-size="32">Your Google Health data, in Claude.</text>
     <text x="82" y="470" fill="#6b7489" font-size="22">Free · open source · works on your phone</text>
 
     <!-- watch -->
-    <rect x="732" y="170" width="56" height="300" rx="22" fill="#c9d6f3"/>
-    <g filter="url(#sh)">
-      <rect x="700" y="240" width="120" height="160" rx="38" fill="#ffffff"/>
+    <rect x="733" y="178" width="54" height="284" rx="20" fill="#d3dcf0"/>
+    <g filter="url(#sh2)">
+      <rect x="700" y="246" width="120" height="148" rx="40" fill="#1f2430"/>
+      <rect x="707" y="253" width="106" height="134" rx="34" fill="#ffffff"/>
     </g>
-    <circle cx="760" cy="320" r="40" fill="none" stroke="#e6ecf8" stroke-width="10"/>
-    <circle cx="760" cy="320" r="40" fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="round" stroke-dasharray="180 252" transform="rotate(-90 760 320)"/>
-    <text x="760" y="328" fill="#1f2430" font-size="22" font-weight="700" text-anchor="middle">72%</text>
+    <rect x="820" y="296" width="6" height="26" rx="3" fill="#b9c4dc"/>
+    <path d="M760 300 c-7 -13 -27 -9 -27 6 c0 13 16 22 27 31 c11 -9 27 -18 27 -31 c0 -15 -20 -19 -27 -6z" fill="#ea4335"/>
+    <polyline points="722,358 738,358 745,346 753,370 761,350 768,358 798,358" fill="none" stroke="#34a853" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
 
     <!-- flow -->
-    <g fill="#8aa2d8">
-      <circle cx="850" cy="320" r="5" opacity=".45"/>
-      <circle cx="872" cy="320" r="6" opacity=".7"/>
-      <circle cx="896" cy="320" r="7"/>
+    <g fill="#8ab4f8">
+      <circle cx="852" cy="320" r="5" opacity=".5"/>
+      <circle cx="874" cy="320" r="6" opacity=".75"/>
+      <circle cx="898" cy="320" r="7"/>
     </g>
-    <path d="M912 308 L928 320 L912 332 z" fill="#8aa2d8"/>
+    <path d="M914 308 L930 320 L914 332 z" fill="#8ab4f8"/>
 
-    <!-- phone -->
+    <!-- iPhone -->
     <g filter="url(#sh)">
-      <rect x="945" y="100" width="255" height="440" rx="40" fill="#ffffff"/>
+      <rect x="956" y="76" width="240" height="488" rx="46" fill="url(#frame)"/>
     </g>
-    <rect x="1035" y="116" width="76" height="10" rx="5" fill="#e3e8f3"/>
-    <rect x="1018" y="148" width="160" height="44" rx="22" fill="#3b6fe0"/>
-    <text x="1098" y="177" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">How did I sleep?</text>
+    <rect x="953" y="160" width="4" height="26" rx="2" fill="#4a2f3b"/>
+    <rect x="953" y="200" width="4" height="44" rx="2" fill="#4a2f3b"/>
+    <rect x="953" y="252" width="4" height="44" rx="2" fill="#4a2f3b"/>
+    <rect x="1195" y="214" width="4" height="64" rx="2" fill="#4a2f3b"/>
+    <rect x="962" y="82" width="228" height="476" rx="40" fill="#111"/>
+    <rect x="965" y="85" width="222" height="470" rx="37" fill="#ffffff"/>
+    <rect x="1043" y="95" width="66" height="20" rx="10" fill="#0b0b0b"/>
 
-    <!-- metric tiles -->
-    <rect x="964" y="212" width="105" height="92" rx="18" fill="#d6efe9"/>
-    <text x="980" y="244" fill="#1d6b5e" font-size="16" font-weight="600">Sleep</text>
-    <rect x="980" y="262" width="12" height="26" rx="3" fill="#2fb6a8"/>
-    <rect x="997" y="254" width="12" height="34" rx="3" fill="#1d8f82"/>
-    <rect x="1014" y="266" width="12" height="22" rx="3" fill="#2fb6a8"/>
-    <rect x="1031" y="250" width="12" height="38" rx="3" fill="#1d8f82"/>
+    <!-- status bar -->
+    <text x="988" y="110" fill="#111" font-size="12" font-weight="700">9:41</text>
+    <rect x="1142" y="101" width="22" height="11" rx="3" fill="none" stroke="#111" stroke-width="1.3"/>
+    <rect x="1144" y="103" width="15" height="7" rx="1.5" fill="#111"/>
+    <rect x="1165" y="104" width="2" height="5" rx="1" fill="#111"/>
+    <g fill="#111"><rect x="1120" y="107" width="3" height="5" rx="1"/><rect x="1125" y="105" width="3" height="7" rx="1"/><rect x="1130" y="103" width="3" height="9" rx="1"/><rect x="1135" y="101" width="3" height="11" rx="1"/></g>
 
-    <rect x="1077" y="212" width="105" height="92" rx="18" fill="#e6defb"/>
-    <text x="1093" y="244" fill="#5a3fb0" font-size="16" font-weight="600">HRV</text>
-    <polyline points="1093,284 1108,276 1121,280 1136,266 1150,270 1166,256" fill="none" stroke="#7a5ae0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- app header -->
+    <circle cx="1056" cy="137" r="5" fill="#d97757"/>
+    <text x="1066" y="142" fill="#1f2430" font-size="14" font-weight="600">Claude</text>
+    <line x1="965" y1="154" x2="1187" y2="154" stroke="#eef1f6" stroke-width="1"/>
 
-    <rect x="964" y="312" width="105" height="92" rx="18" fill="#dcefcf"/>
-    <text x="980" y="344" fill="#3f6b22" font-size="16" font-weight="600">Steps</text>
-    <rect x="980" y="364" width="74" height="10" rx="5" fill="#bfe0a8"/>
-    <rect x="980" y="364" width="52" height="10" rx="5" fill="#5aa832"/>
+    <!-- user bubble -->
+    <rect x="1050" y="166" width="124" height="30" rx="15" fill="#1a73e8"/>
+    <text x="1112" y="186" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="middle">How did I sleep?</text>
 
-    <rect x="1077" y="312" width="105" height="92" rx="18" fill="#ffe4c7"/>
-    <text x="1093" y="344" fill="#9a5418" font-size="16" font-weight="600">Heart</text>
-    <polyline points="1093,378 1106,378 1112,366 1120,390 1128,370 1134,378 1166,378" fill="none" stroke="#e5812a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- sleep card -->
+    <rect x="977" y="206" width="198" height="104" rx="18" fill="#e8f0fe"/>
+    <text x="991" y="228" fill="#1967d2" font-size="11.5" font-weight="700">SLEEP</text>
+    <text x="991" y="260" fill="#1f2430" font-size="28" font-weight="800" letter-spacing="-.5">7h 48m</text>
+    <text x="1161" y="258" fill="#1967d2" font-size="12" font-weight="600" text-anchor="end">94%</text>
+    <rect x="991" y="274" width="170" height="10" rx="5" fill="#d2e3fc"/>
+    <rect x="991" y="274" width="34" height="10" rx="5" fill="#174ea6"/>
+    <rect x="1025" y="274" width="78" height="10" fill="#8ab4f8"/>
+    <rect x="1103" y="274" width="38" height="10" fill="#a142f4"/>
+    <rect x="1141" y="274" width="20" height="10" rx="5" fill="#fbbc04"/>
+    <g font-size="9.5" fill="#5f6b85">
+      <circle cx="994" cy="297" r="3" fill="#174ea6"/><text x="1000" y="300">Deep</text>
+      <circle cx="1034" cy="297" r="3" fill="#8ab4f8"/><text x="1040" y="300">Light</text>
+      <circle cx="1075" cy="297" r="3" fill="#a142f4"/><text x="1081" y="300">REM</text>
+      <circle cx="1112" cy="297" r="3" fill="#fbbc04"/><text x="1118" y="300">Awake</text>
+    </g>
 
-    <!-- Claude answer -->
-    <rect x="964" y="414" width="218" height="104" rx="18" fill="#f2f4f9"/>
-    <circle cx="984" cy="438" r="8" fill="#d97757"/>
-    <rect x="1000" y="432" width="150" height="10" rx="5" fill="#cfd6e6"/>
-    <rect x="980" y="458" width="184" height="10" rx="5" fill="#dde3ef"/>
-    <rect x="980" y="478" width="160" height="10" rx="5" fill="#dde3ef"/>
-    <rect x="980" y="498" width="110" height="10" rx="5" fill="#dde3ef"/>
+    <!-- HRV tile -->
+    <rect x="977" y="318" width="95" height="96" rx="18" fill="#e6f4ea"/>
+    <text x="989" y="338" fill="#137333" font-size="11.5" font-weight="700">HRV</text>
+    <text x="989" y="364" fill="#1f2430" font-size="20" font-weight="800">62<tspan font-size="11" font-weight="600" fill="#5f6b85"> ms</tspan></text>
+    <path d="M989 402 L1003 394 L1015 397 L1029 386 L1041 389 L1060 376 L1060 406 L989 406 z" fill="url(#hrvfill)"/>
+    <polyline points="989,402 1003,394 1015,397 1029,386 1041,389 1060,376" fill="none" stroke="#34a853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- RHR tile -->
+    <rect x="1080" y="318" width="95" height="96" rx="18" fill="#fce8e6"/>
+    <text x="1092" y="338" fill="#c5221f" font-size="11.5" font-weight="700">RESTING HR</text>
+    <text x="1092" y="364" fill="#1f2430" font-size="20" font-weight="800">52<tspan font-size="11" font-weight="600" fill="#5f6b85"> bpm</tspan></text>
+    <polyline points="1092,394 1104,394 1110,384 1117,404 1124,388 1130,394 1163,394" fill="none" stroke="#ea4335" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Claude reply -->
+    <rect x="977" y="422" width="198" height="86" rx="18" fill="#f4f6fa"/>
+    <circle cx="993" cy="441" r="5" fill="#d97757"/>
+    <text x="1004" y="445" fill="#1f2430" font-size="12" font-weight="700">Well recovered</text>
+    <text x="991" y="466" fill="#3c4458" font-size="11.5">HRV is above your baseline</text>
+    <text x="991" y="482" fill="#3c4458" font-size="11.5">and resting HR is low. Good</text>
+    <text x="991" y="498" fill="#3c4458" font-size="11.5">day for a harder session.</text>
+
+    <!-- home indicator -->
+    <rect x="1036" y="538" width="80" height="4" rx="2" fill="#1f2430"/>
   </g>
 </svg>
