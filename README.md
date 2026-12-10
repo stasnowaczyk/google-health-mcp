@@ -208,7 +208,7 @@ npm start           # local stdio server
 
 Code layout: `src/core` (Google Health API client, formatting, MCP tools; runtime-agnostic), `src/local` (stdio server, Keychain, setup wizard), `src/remote` (Cloudflare Worker, OAuth).
 
-**Releasing:** bump the version in `package.json`, `server.json`, `mcpb/manifest.json`, `src/local/server.js` and `src/remote/index.js`, add a `CHANGELOG.md` entry, then `npm publish`, `mcp-publisher publish`, `npm run deploy` and `./mcpb/build.sh` (attach `dist/google-health-mcp.mcpb` to the GitHub release).
+**Releasing:** bump the version in `package.json`, `server.json`, `mcpb/manifest.json`, `src/local/server.js` and `src/remote/index.js`, move the *Unreleased* notes in `CHANGELOG.md` under the new version, merge that PR, then tag it: `git tag v1.5.0 && git push origin v1.5.0`. The `release` workflow checks every version matches the tag, runs the tests, creates the GitHub release with `google-health-mcp.mcpb` attached, publishes to npm (trusted publishing, with provenance) and to the MCP Registry. Deploy the Worker yourself with `npm run deploy`.
 
 ## License
 
