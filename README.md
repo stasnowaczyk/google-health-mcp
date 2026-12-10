@@ -52,7 +52,7 @@ W aplikacji **Google Health / Fitbit** na telefonie upewnij się, że jesteś za
 1. <https://console.cloud.google.com/auth/overview> → **Rozpocznij**. Nazwa aplikacji: `Fitbit MCP`, e-mail: Twój. Odbiorcy: **Zewnętrzni**. Zapisz.
 2. <https://console.cloud.google.com/auth/audience> → **Użytkownicy testowi → Dodaj** → Twój Gmail.
 3. <https://console.cloud.google.com/auth/scopes> → **Dodaj lub usuń zakresy** → wyszukaj „Google Health API” i zaznacz trzy zakresy `.readonly`: **sleep**, **activity_and_fitness**, **health_metrics_and_measurements** → Aktualizuj → Zapisz.
-4. Wróć do <https://console.cloud.google.com/auth/audience> i kliknij **Opublikuj aplikację** (Publish app). Dzięki temu logowanie nie wygasa co 7 dni. Weryfikacja Google nie jest potrzebna do własnego użytku.
+4. (Opcjonalnie) **Opublikuj aplikację** na <https://console.cloud.google.com/auth/audience>, żeby logowanie nie wygasało co 7 dni. Google wymaga do tego strony domowej i polityki prywatności na stronie *Branding*. Bez publikacji wystarczy raz w tygodniu `./fitbit setup` (zapamiętuje klucz, tylko klikasz zgodę).
 
 ### Krok 3: klucz OAuth
 1. <https://console.cloud.google.com/auth/clients> → **Utwórz klienta**.
