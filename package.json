@@ -1,0 +1,20 @@
+{
+  "name": "fitbit-mcp",
+  "version": "1.0.0",
+  "description": "Local MCP server for your Fitbit data (Google Health API) in Claude Desktop",
+  "type": "module",
+  "private": true,
+  "bin": { "fitbit-mcp": "src/server.js" },
+  "scripts": {
+    "setup": "node src/setup.js",
+    "status": "node src/setup.js --status",
+    "logout": "node src/setup.js --logout",
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

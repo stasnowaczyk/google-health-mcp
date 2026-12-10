@@ -1,0 +1,18 @@
+#!/bin/bash
+# Wrapper: picks a Node.js that actually runs on this Mac, then runs the wizard.
+#   ./fitbit setup | status | logout
+cd "$(dirname "$0")"
+NODE=""
+for n in "$(command -v node 2>/dev/null)" /usr/local/bin/node /opt/homebrew/bin/node "$HOME"/.nvm/versions/node/*/bin/node; do
+  [ -x "$n" ] || continue
+  major=$("$n" -p 'process.versions.node.split(".")[0]' 2>/dev/null) || continue
+  [ "$major" -ge 20 ] 2>/dev/null && NODE="$n" && break
+done
+if [ -z "$NODE" ]; then echo "Brak Node.js >= 20. Zainstaluj: brew install node"; exit 1; fi
+if [ ! -d node_modules ]; then "$(dirname "$NODE")/npm" install --silent || exit 1; fi
+case "${1:-setup}" in
+  setup)  exec "$NODE" src/setup.js ;;
+  status) exec "$NODE" src/setup.js --status ;;
+  logout) exec "$NODE" src/setup.js --logout ;;
+  *) echo "Użycie: ./fitbit setup | status | logout"; exit 1 ;;
+esac
