@@ -1,55 +1,60 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1f4b"/><stop offset="1" stop-color="#132f6b"/></linearGradient>
-    <marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fa3cf"/></marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1a40"/>
+      <stop offset="1" stop-color="#16306b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff4d8d" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ff4d8d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="spark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4fd1a5" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#4fd1a5" stop-opacity="0"/>
+    </linearGradient>
   </defs>
   <rect width="1280" height="640" fill="url(#bg)"/>
+  <circle cx="960" cy="320" r="330" fill="url(#glow)"/>
+
   <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
-    <text x="78" y="132" fill="#ffffff" font-size="76" font-weight="700">Google Health MCP</text>
-    <text x="80" y="196" fill="#c9d3ee" font-size="30">Ask Claude about all your Fitbit data, from your phone.</text>
-    <text x="80" y="236" fill="#8fa3cf" font-size="22">19 read-only tools · self-hosted on Cloudflare's free tier · one-click deploy</text>
-    <rect x="80" y="262" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
-    <text x="187" y="290" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">Sleep stages</text>
-    <rect x="308" y="262" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
-    <text x="415" y="290" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">HRV</text>
-    <rect x="536" y="262" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
-    <text x="643" y="290" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">Resting heart rate</text>
-    <rect x="764" y="262" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
-    <text x="871" y="290" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">Heart-rate zones</text>
-    <rect x="992" y="262" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
-    <text x="1099" y="290" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">SpO₂ &amp; breathing</text>
-    <rect x="80" y="316" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
-    <text x="187" y="344" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">Skin temperature</text>
-    <rect x="308" y="316" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
-    <text x="415" y="344" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">Steps, floors, calories</text>
-    <rect x="536" y="316" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
-    <text x="643" y="344" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">Workouts + GPS</text>
-    <rect x="764" y="316" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
-    <text x="871" y="344" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">VO₂ max</text>
-    <rect x="992" y="316" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
-    <text x="1099" y="344" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">Weight &amp; body fat</text>
-    <rect x="80" y="370" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
-    <text x="187" y="398" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">Nutrition &amp; water</text>
-    <rect x="308" y="370" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
-    <text x="415" y="398" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">Blood glucose</text>
-    <rect x="536" y="370" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
-    <text x="643" y="398" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">ECG &amp; rhythm</text>
-    <rect x="764" y="370" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
-    <text x="871" y="398" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">Mindfulness</text>
-    <rect x="992" y="370" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.04" stroke="#8fa3cf" stroke-opacity="0.8" stroke-dasharray="5 4"/>
-    <text x="1099" y="398" fill="#c9d3ee" font-size="19" font-weight="500" text-anchor="middle">+ raw data, 36 types</text>
-    <rect x="80" y="452" width="250" height="56" rx="14" fill="#8fa3cf" fill-opacity=".08" stroke="#8fa3cf" stroke-opacity=".8"/>
-    <text x="205" y="487" fill="#ffffff" font-size="20" font-weight="600" text-anchor="middle">Fitbit · Pixel Watch</text>
-    <line x1="334" y1="480" x2="364" y2="480" stroke="#8fa3cf" stroke-width="3" marker-end="url(#h)"/>
-    <rect x="370" y="452" width="250" height="56" rx="14" fill="#8fa3cf" fill-opacity=".08" stroke="#8fa3cf" stroke-opacity=".8"/>
-    <text x="495" y="487" fill="#ffffff" font-size="20" font-weight="600" text-anchor="middle">Google Health API</text>
-    <line x1="624" y1="480" x2="654" y2="480" stroke="#8fa3cf" stroke-width="3" marker-end="url(#h)"/>
-    <rect x="660" y="452" width="250" height="56" rx="14" fill="#f38020" fill-opacity=".16" stroke="#f38020" stroke-opacity=".8"/>
-    <text x="785" y="487" fill="#f6b27a" font-size="20" font-weight="600" text-anchor="middle">Your Worker · free</text>
-    <line x1="914" y1="480" x2="944" y2="480" stroke="#8fa3cf" stroke-width="3" marker-end="url(#h)"/>
-    <rect x="950" y="452" width="250" height="56" rx="14" fill="#ff4d8d" fill-opacity=".18" stroke="#ff4d8d" stroke-opacity=".8"/>
-    <text x="1075" y="487" fill="#ff9ec0" font-size="20" font-weight="600" text-anchor="middle">Claude · phone &amp; web</text>
-    <text x="80" y="582" fill="#8fa3cf" font-size="22">github.com/stasnowaczyk/google-health-mcp</text>
-    <text x="1200" y="582" fill="#8fa3cf" font-size="22" text-anchor="end">MIT · unofficial</text>
+    <text x="80" y="248" fill="#ffffff" font-size="88" font-weight="800" letter-spacing="-2">Google Health</text>
+    <text x="80" y="346" fill="#ff6b9d" font-size="88" font-weight="800" letter-spacing="-2">MCP</text>
+    <text x="82" y="414" fill="#c9d3ee" font-size="32">Your Fitbit data, in Claude.</text>
+    <text x="82" y="470" fill="#8fa3cf" font-size="22">Free · open source · works on your phone</text>
+
+    <!-- watch -->
+    <rect x="731" y="160" width="58" height="320" rx="22" fill="#223a73"/>
+    <rect x="700" y="240" width="120" height="160" rx="38" fill="#0b1530" stroke="#8fa3cf" stroke-width="3"/>
+    <path d="M760 292 c-8 -14 -30 -10 -30 6 c0 14 18 24 30 34 c12 -10 30 -20 30 -34 c0 -16 -22 -20 -30 -6z" fill="#ff4d8d"/>
+    <polyline points="716,356 736,356 744,342 754,372 764,346 772,356 804,356" fill="none" stroke="#4fd1a5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- flow -->
+    <g fill="#8fa3cf">
+      <circle cx="850" cy="320" r="5" opacity=".45"/>
+      <circle cx="872" cy="320" r="6" opacity=".7"/>
+      <circle cx="896" cy="320" r="7"/>
+    </g>
+    <path d="M912 308 L928 320 L912 332 z" fill="#8fa3cf"/>
+
+    <!-- phone -->
+    <rect x="945" y="100" width="255" height="440" rx="40" fill="#0b1530" stroke="#8fa3cf" stroke-width="3"/>
+    <rect x="1035" y="116" width="76" height="10" rx="5" fill="#223a73"/>
+    <rect x="1018" y="150" width="160" height="44" rx="22" fill="#2b4a8f"/>
+    <text x="1098" y="179" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">How did I sleep?</text>
+    <rect x="964" y="214" width="218" height="140" rx="20" fill="#14244d"/>
+    <circle cx="986" cy="238" r="8" fill="#d97757"/>
+    <text x="1002" y="244" fill="#c9d3ee" font-size="17" font-weight="600">Sleep stages</text>
+    <rect x="982" y="300" width="22" height="38" rx="4" fill="#6c8cff"/>
+    <rect x="1010" y="276" width="22" height="62" rx="4" fill="#3d5bd9"/>
+    <rect x="1038" y="290" width="22" height="48" rx="4" fill="#6c8cff"/>
+    <rect x="1066" y="262" width="22" height="76" rx="4" fill="#3d5bd9"/>
+    <rect x="1094" y="284" width="22" height="54" rx="4" fill="#6c8cff"/>
+    <rect x="1122" y="268" width="22" height="70" rx="4" fill="#3d5bd9"/>
+    <rect x="1150" y="294" width="16" height="44" rx="4" fill="#6c8cff"/>
+    <rect x="964" y="370" width="218" height="140" rx="20" fill="#14244d"/>
+    <text x="982" y="400" fill="#c9d3ee" font-size="17" font-weight="600">HRV</text>
+    <text x="1164" y="400" fill="#4fd1a5" font-size="17" font-weight="700" text-anchor="end">trending up</text>
+    <path d="M982 488 L1010 474 L1038 480 L1066 460 L1094 466 L1122 440 L1164 430 L1164 494 L982 494 z" fill="url(#spark)"/>
+    <polyline points="982,488 1010,474 1038,480 1066,460 1094,466 1122,440 1164,430" fill="none" stroke="#4fd1a5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>
