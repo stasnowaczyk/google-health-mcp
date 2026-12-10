@@ -2,6 +2,7 @@
 // Runtime-agnostic: no Node or Workers APIs, and zod is passed in by the caller.
 
 import { resolveRange, today, addDays, localMidnightIso, localTime, getTimeZone } from "./dates.js";
+import { assessReadiness, MIN_BASELINE_DAYS } from "./readiness.js";
 import { clean, payload, formatSleep, formatRollup, formatWorkout, parseTcxRoute, dailyDate, num, round } from "./format.js";
 
 const ok = (data) => ({ content: [{ type: "text", text: JSON.stringify(data, null, 1) }] });
@@ -265,6 +266,42 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
   );
 
   tool(
+    "health_readiness",
+    "Training readiness for a day: compares today's HRV and resting heart rate with your own 28-day baseline and last night's sleep with your usual, then gives a verdict (hard_ok, easy, rest) with plain-language reasons. Use for 'should I train hard today / am I recovered'. Rule-based on your personal baselines, not medical advice; needs about a week of data to work.",
+    { date: z.string().optional().describe(`Day to assess, YYYY-MM-DD. Default: today (${TIME_ZONE}).`) },
+    async ({ date }) => {
+      const [d] = resolveRange(date, date, { defaultDays: 1 });
+      const r = await settle([
+        ["hrv", () => hrvData(addDays(d, -28), d)],
+        ["rhr", () => rhrData(addDays(d, -28), d)],
+        ["sleep", () => sleepData(addDays(d, -14), d)],
+      ]);
+      const rows = (x) => (Array.isArray(x) ? x : []);
+      const todayVal = (xs, k) => rows(xs).find((x) => x.date === d)?.[k] ?? null;
+      const history = (xs, k) => rows(xs).filter((x) => x.date < d && typeof x[k] === "number").map((x) => x[k]);
+      const mainSleep = rows(r.sleep).filter((n) => n.main_sleep !== false && typeof n.asleep_min === "number");
+      const sleepDate = (n) => (n.end || "").slice(0, 10);
+      const lastNight = mainSleep.filter((n) => sleepDate(n) === d).pop();
+      const result = assessReadiness({
+        hrv: todayVal(r.hrv, "rmssd_ms"),
+        hrvHistory: history(r.hrv, "rmssd_ms"),
+        rhr: todayVal(r.rhr, "resting_hr_bpm"),
+        rhrHistory: history(r.rhr, "resting_hr_bpm"),
+        sleepMin: lastNight?.asleep_min ?? null,
+        sleepHistory: mainSleep.filter((n) => sleepDate(n) < d).map((n) => n.asleep_min),
+      });
+      const unavailable = Object.fromEntries(Object.entries(r).filter(([, v]) => !Array.isArray(v)).map(([k, v]) => [k, v?.error]));
+      return {
+        date: d,
+        ...result,
+        baseline: `HRV and resting HR: previous 28 days (at least ${MIN_BASELINE_DAYS} needed). Sleep: previous 14 nights.`,
+        ...(Object.keys(unavailable).length ? { unavailable } : {}),
+        note: "Based on your own trends, not medical advice. Feeling unwell beats any number: if you feel ill, rest.",
+      };
+    },
+  );
+
+  tool(
     "health_sleep",
     "Sleep sessions per night: bed/wake times, time asleep, awake time, efficiency, minutes and % in light/deep/REM, awakenings. Nights are dated by the morning you woke up. Set include_timeline for the minute-by-minute stage timeline (use for 1-3 nights only).",
     { ...range, include_timeline: z.boolean().optional().describe("Include stage-by-stage timeline. Default false.") },
@@ -515,4 +552,25 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
       };
     },
   );
+
+  // ---------- prompts (ready-made check-ins shown in the client's prompt menu) ----------
+
+  if (typeof server.registerPrompt === "function") {
+    const prompt = (name, title, description, text) =>
+      server.registerPrompt(name, { title, description }, () => ({ messages: [{ role: "user", content: { type: "text", text } }] }));
+
+    prompt(
+      "daily_check_in",
+      "Daily check-in",
+      "Morning readiness check: recovery, sleep and a training call for today.",
+      "Do my daily health check-in with Google Health. Call health_readiness for today and health_sleep for last night. In 5 lines or fewer: the verdict (train hard, easy or rest) and why, my sleep last night (duration, bedtime, deep and REM), and one concrete thing to do today. Compare with my own baselines, not population norms. Do not give medical advice.",
+    );
+
+    prompt(
+      "weekly_review",
+      "Weekly review",
+      "Review of the last 7 days: sleep, recovery, activity and workouts, with trends and one focus for next week.",
+      "Do my weekly health review with Google Health for the last 7 days. Use health_sleep, health_hrv, health_resting_heart_rate, health_activity and health_workouts (and health_readiness for today). Cover: average sleep and bedtime consistency, HRV and resting heart rate trend against my baseline, steps and Active Zone Minutes, workouts done. Point out the best and worst day, any pattern (for example late bedtimes before low-HRV mornings), and end with one specific focus for next week. Keep it short and concrete, with numbers. Do not give medical advice.",
+    );
+  }
 }

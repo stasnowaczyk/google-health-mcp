@@ -37,6 +37,10 @@
       "description": "One-call recovery snapshot for a day: last night's sleep (duration, stages, efficiency), HRV, resting HR, SpO2, breathing rate, steps and Active Zone Minutes, plus a 7-day baseline for HRV and resting HR."
     },
     {
+      "name": "health_readiness",
+      "description": "Training readiness for a day: compares today's HRV and resting heart rate with your own 28-day baseline and last night's sleep with your usual, then gives a verdict (hard_ok, easy, rest) with plain-language reasons."
+    },
+    {
       "name": "health_sleep",
       "description": "Sleep sessions per night: bed/wake times, time asleep, awake time, efficiency, minutes and % in light/deep/REM, awakenings."
     },
@@ -146,5 +150,17 @@
     "runtimes": {
       "node": ">=20.0.0"
     }
-  }
+  },
+  "prompts": [
+    {
+      "name": "daily_check_in",
+      "description": "Morning readiness check: recovery, sleep and a training call for today.",
+      "text": "Do my daily health check-in with Google Health."
+    },
+    {
+      "name": "weekly_review",
+      "description": "Review of the last 7 days with trends and one focus for next week.",
+      "text": "Do my weekly health review with Google Health for the last 7 days."
+    }
+  ]
 }

@@ -16,7 +16,7 @@ An unofficial, self-hosted [MCP](https://modelcontextprotocol.io) server that gi
 - 🚀 **One-click deploy.** Your own instance on Cloudflare Workers, free tier, no server to maintain. Or install it in Claude Desktop with one click.
 - 🔒 **Private by design.** Read-only scopes, no health data stored, sign-in token encrypted, only your Google account allowed in.
 - 🔄 **Built on the new Google Health API.** The legacy Fitbit Web API was switched off in November 2026; this uses its successor.
-- 🧠 **Answers, not raw dumps.** 19 tools covering sleep, HRV, heart rate, SpO₂, temperature, body, nutrition, ECG, GPS routes and more, returning compact summaries (sleep stages, HRV baselines, zones), so Claude stays fast and accurate.
+- 🧠 **Answers, not raw dumps.** 20 tools covering sleep, HRV, heart rate, SpO₂, temperature, body, nutrition, ECG, GPS routes and more, returning compact summaries (sleep stages, HRV baselines, zones), so Claude stays fast and accurate.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/stasnowaczyk/google-health-mcp)
 
@@ -83,6 +83,7 @@ sequenceDiagram
 | Tool | What it returns |
 |---|---|
 | `health_daily_overview` | One-call recovery snapshot: sleep, HRV and resting HR (with 7-day baseline), SpO2, breathing rate, steps, Active Zone Minutes |
+| `health_readiness` | Training call for today (train hard, easy or rest) from HRV and resting HR against your 28-day baseline and last night's sleep, with reasons |
 | `health_sleep` | Bed/wake times, time asleep, efficiency, light/deep/REM minutes and %, awakenings, optional stage timeline |
 | `health_hrv` | Nightly HRV (RMSSD), deep-sleep RMSSD, non-REM heart rate |
 | `health_resting_heart_rate` | Daily resting heart rate |
@@ -101,6 +102,8 @@ sequenceDiagram
 | `health_mindfulness` | Mindfulness and meditation sessions |
 | `health_raw_data` | Advanced: raw records of any of 36 Google Health data types, for anything the tools above do not cover |
 | `health_connection_status` | Connection check |
+
+**Ready-made prompts.** Pick *Daily check-in* or *Weekly review* from Claude's prompt menu (the + button, under this connector) for a morning readiness check or a 7-day review in one click.
 
 Tools return only what your device and apps record: a Fitbit without an ECG sensor returns no ECG data, weight appears only if you use a scale or log it, and so on.
 
