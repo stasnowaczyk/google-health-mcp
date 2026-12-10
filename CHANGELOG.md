@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (2026-12-10)
+
+- New tool `health_workout_route`: GPS route of a workout (distance, elevation gain, bounds, track points) via the TCX export.
+- `health_workouts` shows whether GPS was recorded.
+- New read-only scope: `googlehealth.location.readonly`. Existing users: add it in Google Cloud and reconnect.
+
 ## 1.1.0 (2026-12-10)
 
 - New tools: `health_body` (weight, body fat, height, BMI), `health_temperature` (nightly skin temperature, core temperature), `health_nutrition_and_hydration`, `health_blood_glucose`, `health_heart_rhythm` (ECG, irregular rhythm notifications), `health_mindfulness`, and `health_raw_data` for any of 36 data types.

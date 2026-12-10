@@ -7,7 +7,7 @@
   <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
     <text x="78" y="132" fill="#ffffff" font-size="76" font-weight="700">Google Health MCP</text>
     <text x="80" y="196" fill="#c9d3ee" font-size="30">Ask Claude about all your Fitbit data, from your phone.</text>
-    <text x="80" y="236" fill="#8fa3cf" font-size="22">18 read-only tools · self-hosted on Cloudflare's free tier · one-click deploy</text>
+    <text x="80" y="236" fill="#8fa3cf" font-size="22">19 read-only tools · self-hosted on Cloudflare's free tier · one-click deploy</text>
     <rect x="80" y="262" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
     <text x="187" y="290" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">Sleep stages</text>
     <rect x="308" y="262" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
@@ -23,7 +23,7 @@
     <rect x="308" y="316" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
     <text x="415" y="344" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">Steps, floors, calories</text>
     <rect x="536" y="316" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
-    <text x="643" y="344" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">Workouts</text>
+    <text x="643" y="344" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">Workouts + GPS</text>
     <rect x="764" y="316" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />
     <text x="871" y="344" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">VO₂ max</text>
     <rect x="992" y="316" width="214" height="42" rx="21" fill="#ffffff" fill-opacity="0.1" stroke="#8fa3cf" stroke-opacity="0.35" />

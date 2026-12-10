@@ -13,6 +13,7 @@ export const SCOPES = [
   "https://www.googleapis.com/auth/googlehealth.ecg.readonly",
   "https://www.googleapis.com/auth/googlehealth.irn.readonly",
   "https://www.googleapis.com/auth/googlehealth.mindfulness.readonly",
+  "https://www.googleapis.com/auth/googlehealth.location.readonly",
 ];
 
 export class AuthError extends Error {}
@@ -43,7 +44,7 @@ export function createClient({ getAccessToken, reauthHint }) {
     return `Google Health API ${status}${reason ? ` ${reason}` : ""}: ${err.message || "unknown error"}`;
   }
 
-  async function request(path, { method = "GET", query, body } = {}) {
+  async function request(path, { method = "GET", query, body, text = false } = {}) {
     const url = new URL(API_BASE + path);
     for (const [k, v] of Object.entries(query || {})) if (v !== undefined && v !== "") url.searchParams.set(k, v);
 
@@ -55,12 +56,12 @@ export function createClient({ getAccessToken, reauthHint }) {
         method,
         headers: {
           Authorization: `Bearer ${token}`,
-          Accept: "application/json",
+          Accept: text ? "*/*" : "application/json",
           ...(body ? { "Content-Type": "application/json" } : {}),
         },
         body: body ? JSON.stringify(body) : undefined,
       });
-      if (res.ok) return res.json();
+      if (res.ok) return text ? res.text() : res.json();
       const payload = await res.json().catch(() => ({}));
       if (res.status === 401 && attempt === 0) {
         forceRefresh = true; // refresh the access token and retry once
@@ -143,5 +144,8 @@ export function createClient({ getAccessToken, reauthHint }) {
     return out;
   }
 
-  return { request, listPoints, dailyRollUp, rollUp, getIdentity: () => request("/identity") };
+  /** GPS track of one exercise as TCX (Training Center XML). Needs the location scope. */
+  const exportTcx = (pointName) => request(`/dataTypes/exercise/dataPoints/${encodeURIComponent(pointName.split("/").pop())}:exportExerciseTcx`, { query: { alt: "media" }, text: true });
+
+  return { request, exportTcx, listPoints, dailyRollUp, rollUp, getIdentity: () => request("/identity") };
 }

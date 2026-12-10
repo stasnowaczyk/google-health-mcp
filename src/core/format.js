@@ -103,5 +103,35 @@ export function formatWorkout(point) {
   };
 }
 
+/** Parses a TCX track into a compact route: totals, bounds and an evenly thinned list of points. */
+export function parseTcxRoute(xml, maxPoints = 150) {
+  const pts = [];
+  for (const m of xml.matchAll(/<Trackpoint>([\s\S]*?)<\/Trackpoint>/g)) {
+    const t = m[1];
+    const g = (tag) => t.match(new RegExp(`<${tag}>([^<]+)</${tag}>`))?.[1];
+    const lat = parseFloat(g("LatitudeDegrees"));
+    const lon = parseFloat(g("LongitudeDegrees"));
+    if (Number.isNaN(lat) || Number.isNaN(lon)) continue;
+    const alt = parseFloat(g("AltitudeMeters"));
+    const dist = parseFloat(g("DistanceMeters"));
+    pts.push({ time: localTime(g("Time")), lat: round(lat, 5), lon: round(lon, 5), alt_m: Number.isNaN(alt) ? undefined : round(alt, 0), dist_km: Number.isNaN(dist) ? undefined : round(dist / 1000, 2) });
+  }
+  if (!pts.length) return { points: 0 };
+  let gain = 0;
+  for (let i = 1; i < pts.length; i++) if (pts[i].alt_m !== undefined && pts[i - 1].alt_m !== undefined && pts[i].alt_m > pts[i - 1].alt_m) gain += pts[i].alt_m - pts[i - 1].alt_m;
+  const lats = pts.map((p) => p.lat), lons = pts.map((p) => p.lon);
+  const step = Math.max(1, Math.ceil(pts.length / maxPoints));
+  const thin = pts.filter((_, i) => i % step === 0 || i === pts.length - 1);
+  return {
+    points: pts.length,
+    start: pts[0],
+    end: pts[pts.length - 1],
+    distance_km: pts[pts.length - 1].dist_km,
+    elevation_gain_m: round(gain, 0),
+    bounds: { south: Math.min(...lats), west: Math.min(...lons), north: Math.max(...lats), east: Math.max(...lons) },
+    track: thin,
+  };
+}
+
 export const dailyDate = (p) => civilToString(p?.date);
 export { num, round };

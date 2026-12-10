@@ -6,7 +6,7 @@ Google Health MCP is open-source software that each user runs for themselves, ei
 
 ## What data is accessed
 
-With your consent, the software reads from the Google Health API: sleep, heart rate and heart rate variability, resting heart rate, oxygen saturation, breathing rate, activity (steps, distance, calories, active minutes, Active Zone Minutes), workouts and cardio fitness. It also reads your Google account email address to identify you. Access is **read-only**.
+With your consent, the software reads from the Google Health API: sleep, heart rate and heart rate variability, resting heart rate, oxygen saturation, breathing rate, activity (steps, distance, floors, calories, active and sedentary minutes, Active Zone Minutes), workouts and their GPS routes, cardio fitness, body measurements (weight, body fat, height), skin and body temperature, logged food and water, blood glucose, ECG results, irregular rhythm notifications and mindfulness sessions. GPS routes are read only when you ask for a specific workout's route. It also reads your Google account email address to identify you. Access is **read-only**.
 
 ## How it is used
 

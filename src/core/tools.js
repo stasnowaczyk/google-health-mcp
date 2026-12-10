@@ -2,7 +2,7 @@
 // Runtime-agnostic: no Node or Workers APIs, and zod is passed in by the caller.
 
 import { resolveRange, today, addDays, localMidnightIso, localTime, getTimeZone } from "./dates.js";
-import { clean, payload, formatSleep, formatRollup, formatWorkout, dailyDate, num, round } from "./format.js";
+import { clean, payload, formatSleep, formatRollup, formatWorkout, parseTcxRoute, dailyDate, num, round } from "./format.js";
 
 const ok = (data) => ({ content: [{ type: "text", text: JSON.stringify(data, null, 1) }] });
 const fail = (e) => ({ isError: true, content: [{ type: "text", text: e?.message || String(e) }] });
@@ -343,7 +343,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
 
   tool(
     "health_workouts",
-    "Workouts / exercise sessions recorded by Fitbit: type, duration, distance, average HR, calories, pace, time in HR zones, cadence.",
+    "Workouts / exercise sessions recorded by Fitbit: type, duration, distance, average HR, calories, pace, time in HR zones, cadence, and whether GPS was recorded (see health_workout_route).",
     range,
     async ({ start_date, end_date }) => {
       const [s, e] = resolveRange(start_date, end_date, { defaultDays: 14 });
@@ -373,6 +373,26 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
           : r.readings,
         runs: Array.isArray(r.runs) ? r.runs.map((p) => { const v = payload(p, "runVo2Max"); return { time: sampleAt(v), ...clean(strip(v, ["sampleTime"])) }; }).sort(byDate) : r.runs,
       };
+    },
+  );
+
+  tool(
+    "health_workout_route",
+    "GPS route of a workout recorded with GPS (run, ride, walk, open-water swim): start and end point, distance, elevation gain, map bounds and a thinned list of track points (lat/lon/altitude). By default the most recent GPS workout in the range; pass start_time to pick one from health_workouts.",
+    {
+      ...range,
+      start_time: z.string().optional().describe("Workout start as shown by health_workouts, e.g. '2026-12-06 10:15'. Default: latest GPS workout in range."),
+      max_points: z.number().int().min(10).max(1000).optional().describe("Track points returned. Default 150."),
+    },
+    async ({ start_date, end_date, start_time, max_points = 150 }) => {
+      const [s, e] = resolveRange(start_date, end_date, { defaultDays: 14 });
+      const pts = await client.listPoints("exercise", "session", s, e, { pageSize: 25 });
+      const withGps = pts.map((p) => ({ p, w: formatWorkout(p) })).filter(({ p }) => (p.exercise ?? p).exerciseMetadata?.hasGps).sort((a, b) => (a.w.start < b.w.start ? -1 : 1));
+      if (!withGps.length) return { range: [s, e], route: null, note: "No workouts with GPS in this range." };
+      const pick = start_time ? withGps.find(({ w }) => w.start?.startsWith(start_time.trim())) : withGps[withGps.length - 1];
+      if (!pick) return { range: [s, e], route: null, gps_workouts: withGps.map(({ w }) => ({ start: w.start, type: w.type })), note: "No GPS workout starts at that time. Pick one of gps_workouts." };
+      const xml = await client.exportTcx(pick.p.name);
+      return { workout: { start: pick.w.start, type: pick.w.type, name: pick.w.name, active_min: pick.w.active_min }, route: parseTcxRoute(xml, max_points) };
     },
   );
 

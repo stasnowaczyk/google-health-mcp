@@ -48,3 +48,14 @@ test("rollup + workout formatting", () => {
   assert.equal(w.avg_hr_bpm, 142);
   assert.equal(w.avg_pace_min_per_km, 5.6);
 });
+
+test("parseTcxRoute summarises a GPS track", async () => {
+  const { parseTcxRoute } = await import("../src/core/format.js");
+  const tp = (t, la, lo, a, d) => `<Trackpoint><Time>${t}</Time><Position><LatitudeDegrees>${la}</LatitudeDegrees><LongitudeDegrees>${lo}</LongitudeDegrees></Position><AltitudeMeters>${a}</AltitudeMeters><DistanceMeters>${d}</DistanceMeters></Trackpoint>`;
+  const r = parseTcxRoute(`<Track>${tp("2026-12-06T09:00:00Z", 54.5, 18.5, 10, 0)}${tp("2026-12-06T09:05:00Z", 54.51, 18.52, 25, 1000)}${tp("2026-12-06T09:10:00Z", 54.52, 18.53, 15, 2100)}</Track>`);
+  assert.equal(r.points, 3);
+  assert.equal(r.distance_km, 2.1);
+  assert.equal(r.elevation_gain_m, 15);
+  assert.deepEqual(r.bounds, { south: 54.5, west: 18.5, north: 54.52, east: 18.53 });
+  assert.equal(parseTcxRoute("<Track></Track>").points, 0);
+});
