@@ -19,7 +19,7 @@
   <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
     <text x="80" y="248" fill="#ffffff" font-size="88" font-weight="800" letter-spacing="-2">Google Health</text>
     <text x="80" y="346" fill="#ff6b9d" font-size="88" font-weight="800" letter-spacing="-2">MCP</text>
-    <text x="82" y="414" fill="#c9d3ee" font-size="32">Your Fitbit data, in Claude.</text>
+    <text x="82" y="414" fill="#c9d3ee" font-size="32">Your Google Health data, in Claude.</text>
     <text x="82" y="470" fill="#8fa3cf" font-size="22">Free · open source · works on your phone</text>
 
     <!-- watch -->
