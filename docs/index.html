@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Health MCP: your Fitbit and Google Health data in Claude</title>
+<meta name="description" content="Free, open-source MCP server for the Google Health API. Ask Claude about your Fitbit and Pixel Watch sleep, HRV, heart rate, SpO2, workouts and more, on phone, web and desktop. One-click deploy to Cloudflare.">
+<link rel="canonical" href="https://stasnowaczyk.github.io/google-health-mcp/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Google Health MCP">
+<meta property="og:description" content="Your Google Health data, in Claude. Free, open source, works on phone, web and desktop.">
+<meta property="og:url" content="https://stasnowaczyk.github.io/google-health-mcp/">
+<meta property="og:image" content="https://stasnowaczyk.github.io/google-health-mcp/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://stasnowaczyk.github.io/google-health-mcp/social-preview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Google Health MCP",
+  "applicationCategory": "HealthApplication",
+  "operatingSystem": "Web, iOS, Android, macOS, Windows",
+  "description": "Open-source MCP server that lets Claude read your Google Health (Fitbit, Pixel Watch) data: sleep, HRV, heart rate, SpO2, activity, workouts, body, nutrition and ECG.",
+  "url": "https://stasnowaczyk.github.io/google-health-mcp/",
+  "codeRepository": "https://github.com/stasnowaczyk/google-health-mcp",
+  "license": "https://opensource.org/licenses/MIT",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "Staś Nowaczyk", "url": "https://github.com/stasnowaczyk" }
+}
+</script>
+<style>
+  :root { --ink:#1f2430; --sub:#4a5468; --muted:#6b7489; --blue:#1a73e8; --bg:#f7f9fe; --card:#fff; --line:#e3e8f3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; color:var(--ink); background:linear-gradient(135deg,#f7f9fe,#dde7fb) fixed; line-height:1.55; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 24px; }
+  header { padding:72px 0 40px; display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:center; }
+  h1 { font-size:clamp(44px,7vw,72px); line-height:1; margin:0 0 18px; letter-spacing:-2px; font-weight:800; }
+  h1 span { color:var(--blue); display:block; }
+  .lead { font-size:22px; color:var(--sub); margin:0 0 10px; }
+  .meta { color:var(--muted); font-weight:500; margin:0 0 28px; }
+  .meta b { color:var(--blue); padding:0 6px; }
+  .btns { display:flex; flex-wrap:wrap; gap:12px; }
+  .btn { display:inline-block; padding:13px 22px; border-radius:999px; font-weight:600; text-decoration:none; }
+  .primary { background:var(--blue); color:#fff; }
+  .ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .hero img { width:100%; max-width:420px; display:block; margin:0 auto; border-radius:28px; box-shadow:0 20px 40px rgba(40,64,122,.18); }
+  section { padding:36px 0; }
+  h2 { font-size:30px; letter-spacing:-.5px; margin:0 0 20px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+  .card { background:var(--card); border-radius:20px; padding:22px; box-shadow:0 6px 18px rgba(40,64,122,.07); }
+  .card h3 { margin:0 0 6px; font-size:18px; }
+  .card p { margin:0; color:var(--sub); }
+  .chips { display:flex; flex-wrap:wrap; gap:10px; }
+  .chip { background:#fff; border:1px solid var(--line); border-radius:999px; padding:8px 14px; font-weight:500; }
+  ol.steps { padding-left:22px; } ol.steps li { margin:0 0 10px; color:var(--sub); } ol.steps b { color:var(--ink); }
+  .arch { background:#fff; border-radius:20px; padding:16px; } .arch img { width:100%; display:block; }
+  blockquote { margin:0; padding:16px 20px; background:#fff; border-left:4px solid var(--blue); border-radius:12px; color:var(--sub); }
+  footer { padding:40px 0 60px; color:var(--muted); font-size:14px; }
+  footer a, a { color:var(--blue); }
+  @media (max-width:820px) { header { grid-template-columns:1fr; padding-top:48px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Google Health <span>MCP</span></h1>
+      <p class="lead">Your Google Health data, in Claude.</p>
+      <p class="meta">Free<b>·</b>Open source<b>·</b>Phone, web and desktop</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/stasnowaczyk/google-health-mcp#step-1-google-cloud-needed-for-both">Set it up in 10 minutes</a>
+        <a class="btn ghost" href="https://github.com/stasnowaczyk/google-health-mcp">View on GitHub</a>
+      </div>
+    </div>
+    <div class="hero"><img src="demo-phone.png" alt="Claude on iPhone answering a question about the week's sleep, HRV and activity using Google Health data"></div>
+  </header>
+
+  <section>
+    <h2>Ask Claude about your health data</h2>
+    <div class="grid">
+      <blockquote>“How did I sleep last night? Am I recovered enough for a hard workout?”</blockquote>
+      <blockquote>“Show my HRV and resting heart rate for the last 2 weeks.”</blockquote>
+      <blockquote>“How many Active Zone Minutes did I get in November?”</blockquote>
+    </div>
+  </section>
+
+  <section>
+    <h2>Why this one</h2>
+    <div class="grid">
+      <div class="card"><h3>📱 Works everywhere</h3><p>A remote MCP server with OAuth, so it runs in Claude on iPhone, Android, web, Mac and Windows.</p></div>
+      <div class="card"><h3>🚀 One-click deploy</h3><p>Your own instance on Cloudflare Workers' free tier. No server to maintain.</p></div>
+      <div class="card"><h3>🔒 Private by design</h3><p>Read-only scopes, no health data stored, encrypted sign-in token, only your Google account allowed.</p></div>
+      <div class="card"><h3>🔄 New Google Health API</h3><p>Built on the successor to the Fitbit Web API, which was switched off in November 2026.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Everything the API can read</h2>
+    <div class="chips">
+      <span class="chip">Sleep stages</span><span class="chip">HRV</span><span class="chip">Resting heart rate</span><span class="chip">Heart-rate zones</span><span class="chip">Intraday heart rate</span><span class="chip">SpO₂ &amp; breathing rate</span><span class="chip">Skin temperature</span><span class="chip">Steps, floors, calories</span><span class="chip">Active &amp; sedentary time</span><span class="chip">Workouts</span><span class="chip">GPS routes</span><span class="chip">VO₂ max</span><span class="chip">Weight &amp; body fat</span><span class="chip">Nutrition &amp; water</span><span class="chip">Blood glucose</span><span class="chip">ECG &amp; irregular rhythm</span><span class="chip">Mindfulness</span><span class="chip">Raw data, 36 types</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <div class="arch"><img src="architecture.svg" alt="Architecture: Claude calls your Cloudflare Worker over MCP; the Worker signs in with Google OAuth and reads the Google Health API, which receives data synced from your Fitbit or Pixel Watch."></div>
+  </section>
+
+  <section>
+    <h2>Get started</h2>
+    <ol class="steps">
+      <li><b>Create a Google Cloud project</b> and enable the Google Health API with read-only scopes.</li>
+      <li><b>Deploy to Cloudflare</b> with one click and add your OAuth client secrets.</li>
+      <li><b>Add it to Claude</b> as a custom connector and sign in with Google.</li>
+    </ol>
+    <p><a href="https://github.com/stasnowaczyk/google-health-mcp#step-1-google-cloud-needed-for-both">Full step-by-step guide</a> · <a href="https://github.com/stasnowaczyk/google-health-mcp/blob/main/docs/SETUP.pl.md">Instrukcja po polsku</a></p>
+  </section>
+
+  <footer>
+    Unofficial open-source project, MIT licensed. Not affiliated with or endorsed by Google, Fitbit or Anthropic. Google Health and Fitbit are trademarks of Google LLC. Not a medical device and not medical advice.
+    · <a href="https://github.com/stasnowaczyk/google-health-mcp/blob/main/PRIVACY.md">Privacy</a>
+  </footer>
+</div>
+</body>
+</html>
