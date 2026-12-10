@@ -1,0 +1,111 @@
+# Release on a version tag: git tag v1.5.0 && git push origin v1.5.0
+#
+# One-time setup on npmjs.com (no NPM_TOKEN needed):
+#   Package settings -> Trusted publishing -> GitHub Actions,
+#   repository stasnowaczyk/google-health-mcp, workflow release.yml.
+# The MCP Registry step logs in with GitHub OIDC, no secret needed.
+# Cloudflare deploy stays manual (npm run deploy).
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Tag matches every version field
+        id: version
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          fail=0
+          check() { [ "$2" = "$V" ] || { echo "::error::$1 is $2, tag is $V"; fail=1; }; }
+          check package.json "$(node -p 'require("./package.json").version')"
+          check server.json "$(node -p 'require("./server.json").version')"
+          check server.json-package "$(node -p 'require("./server.json").packages[0].version')"
+          check mcpb/manifest.json "$(node -p 'require("./mcpb/manifest.json").version')"
+          grep -q "version: \"$V\"" src/local/server.js || { echo "::error::src/local/server.js version is not $V"; fail=1; }
+          grep -q "\"$V\"" src/remote/index.js || { echo "::error::src/remote/index.js VERSION is not $V"; fail=1; }
+          grep -q "^## \[\?$V\]\?" CHANGELOG.md || { echo "::error::CHANGELOG.md has no ## $V section"; fail=1; }
+          exit $fail
+      - run: npm ci
+      - run: npm test
+      - run: npx wrangler deploy --dry-run --outdir dist
+
+  github-release:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build Claude Desktop extension
+        run: ./mcpb/build.sh
+      - name: Release notes from CHANGELOG.md
+        run: |
+          V="${{ needs.verify.outputs.version }}"
+          awk -v v="$V" '
+            $0 ~ "^## \\[?"v"\\]?" {on=1; next}
+            on && /^## / {exit}
+            on {print}
+          ' CHANGELOG.md > notes.md
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/google-health-mcp.mcpb \
+            --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+
+  npm:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Publish to npm (trusted publishing, with provenance)
+        run: npm publish
+
+  mcp-registry:
+    needs: npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

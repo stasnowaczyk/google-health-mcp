@@ -25,7 +25,9 @@ The code is split into:
 
 ## Pull requests
 
-1. Fork, create a branch, make your change.
+`main` is protected: every change, the maintainer's included, lands through a pull request with a green `test` check. Squash merge only.
+
+1. Fork (or branch, if you have write access), make your change.
 2. Add or update a test in `test/` when you change formatting or date logic.
 3. Run `npm test` and `npx wrangler deploy --dry-run`.
 4. Describe what changed and how you tested it (which device, which tool).
