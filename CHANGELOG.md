@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 (2026-12-10)
+
+- Clearer descriptions for six tools (activity, heart rate zones, VO2 max, temperature, blood glucose, mindfulness): when to use each one and its default date range.
+- Setup hints and errors now show the npx command instead of the old `./health setup`.
+
 ## 1.3.0 (2026-12-10)
 
 - Published to npm as `@stasnowaczyk/google-health-mcp`: local mode now installs with `npx -y @stasnowaczyk/google-health-mcp setup`, no clone needed.
