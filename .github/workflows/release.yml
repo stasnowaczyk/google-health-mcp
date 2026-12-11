@@ -49,8 +49,9 @@ jobs:
         if: steps.rp.outputs.pr != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ fromJSON(steps.rp.outputs.pr).headBranchName }}
+          PR_JSON: ${{ steps.rp.outputs.pr }}
         run: |
+          BRANCH=$(printf '%s' "$PR_JSON" | jq -r .headBranchName)
           gh workflow run test.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
           gh workflow run codeql.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
 
