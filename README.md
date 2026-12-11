@@ -208,7 +208,7 @@ npm start           # local stdio server
 
 Code layout: `src/core` (Google Health API client, formatting, MCP tools; runtime-agnostic), `src/local` (stdio server, Keychain, setup wizard), `src/remote` (Cloudflare Worker, OAuth).
 
-**Releasing:** bump the version in `package.json`, `server.json`, `mcpb/manifest.json`, `src/local/server.js` and `src/remote/index.js`, move the *Unreleased* notes in `CHANGELOG.md` under the new version, merge that PR, then tag it: `git tag v1.5.0 && git push origin v1.5.0`. The `release` workflow checks every version matches the tag, runs the tests, creates the GitHub release with `google-health-mcp.mcpb` attached, publishes to npm (trusted publishing, with provenance) and to the MCP Registry. Deploy the Worker yourself with `npm run deploy`.
+**Releasing:** fully automated with [release-please](https://github.com/googleapis/release-please). PR titles follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:` = minor, `fix:` = patch, `feat!:` = major; `docs:`, `chore:`, `ci:` do not release). After each merge to `main` a bot keeps a `chore: release X.Y.Z` PR up to date with the version bump and CHANGELOG. Merging it publishes everything: GitHub release with `google-health-mcp.mcpb`, npm (trusted publishing, with provenance), the MCP Registry and the maintainer's Cloudflare Worker (smoke test and automatic rollback). In a fork, deploy your Worker with `npm run deploy`.
 
 ## License
 

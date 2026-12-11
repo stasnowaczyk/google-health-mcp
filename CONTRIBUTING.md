@@ -27,6 +27,8 @@ The code is split into:
 
 `main` is protected: every change, the maintainer's included, lands through a pull request with a green `test` check. Squash merge only.
 
+The PR title becomes the commit on `main` and drives releases, so write it as a [Conventional Commit](https://www.conventionalcommits.org/): `feat: add VO2 max trend`, `fix(remote): handle expired refresh token`, `docs: clarify setup`. Use `feat:` or `fix:` only for changes users will notice. Don't edit versions or `CHANGELOG.md` by hand; the release PR does that.
+
 1. Fork (or branch, if you have write access), make your change.
 2. Add or update a test in `test/` when you change formatting or date logic.
 3. Run `npm test` and `npx wrangler deploy --dry-run`.
