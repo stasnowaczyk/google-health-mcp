@@ -49,9 +49,14 @@ export function localTime(iso) {
 /** Validates and normalises a tool's date range; defaults to the last 7 days. */
 export function resolveRange(start, end, { defaultDays = 7, maxDays = 366 } = {}) {
   const re = /^\d{4}-\d{2}-\d{2}$/;
+  for (const date of [start, end]) {
+    if (!date) continue; // clients may send "" for an optional date
+    if (!re.test(date)) throw new Error("Dates must be in YYYY-MM-DD format.");
+    // Date.UTC normalises impossible dates, so check that the date round-trips.
+    if (fmt(parse(date)) !== date) throw new Error(`Expected a valid calendar date, got ${date}.`);
+  }
   const e = end || today();
   const s = start || addDays(e, -(defaultDays - 1));
-  if (!re.test(s) || !re.test(e)) throw new Error("Dates must be in YYYY-MM-DD format.");
   if (daysBetween(s, e) < 0) throw new Error("start_date must not be after end_date.");
   if (daysBetween(s, e) + 1 > maxDays) throw new Error(`The range can be at most ${maxDays} days.`);
   return [s, e];
@@ -59,10 +64,11 @@ export function resolveRange(start, end, { defaultDays = 7, maxDays = 366 } = {}
 
 /** Local midnight of a civil date as an RFC 3339 instant (with the zone's offset). */
 export function localMidnightIso(d) {
-  // Find the offset of TIME_ZONE at noon that day (safe around DST switches).
-  const noon = new Date(parse(d) + 12 * 3600_000);
-  const tzName = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, timeZoneName: "longOffset" })
-    .formatToParts(noon).find((p) => p.type === "timeZoneName").value; // e.g. "GMT+01:00"
-  const off = tzName === "GMT" ? "+00:00" : tzName.replace("GMT", "");
-  return `${d}T00:00:00${off}`;
+  const midnightAt = (instant) => {
+    const tzName = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, timeZoneName: "longOffset" })
+      .formatToParts(instant).find((p) => p.type === "timeZoneName").value; // e.g. "GMT+01:00"
+    return `${d}T00:00:00${tzName === "GMT" ? "+00:00" : tzName.replace("GMT", "")}`;
+  };
+  // Noon's offset gets within an hour of midnight; look again there in case the clocks change that day.
+  return midnightAt(new Date(midnightAt(new Date(parse(d) + 12 * 3600_000))));
 }
