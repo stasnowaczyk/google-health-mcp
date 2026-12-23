@@ -161,7 +161,7 @@ test("signing in gives the client a token that works on /mcp", async () => {
   const call = await mcp(access_token, "tools/call", { name: "health_sleep", arguments: {} });
   assert.ok(!call.result.isError, JSON.stringify(call.result));
   assert.equal(google.tokenRequests.at(-1).refresh_token, "fake-refresh");
-  assert.ok(google.calls.includes("health.googleapis.com"));
+  assert.ok(google.calls.some((host) => host === "health.googleapis.com"));
 });
 
 test("an approved client skips the consent page next time", async () => {
