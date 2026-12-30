@@ -56,7 +56,7 @@ async function accessToken(opts) {
   }
 }
 
-const server = new McpServer({ name: "google-health", version: "1.5.2" }); // x-release-please-version
+const server = new McpServer({ name: "google-health", version: "1.5.3" }); // x-release-please-version
 registerTools(server, {
   client: createClient({ getAccessToken: accessToken, reauthHint }),
   timeZone: TIME_ZONE,

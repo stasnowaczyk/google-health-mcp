@@ -8,12 +8,12 @@
     "source": "github"
   },
   "websiteUrl": "https://stasnowaczyk.github.io/google-health-mcp/",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@stasnowaczyk/google-health-mcp",
-      "version": "1.5.2",
+      "version": "1.5.3",
       "transport": {
         "type": "stdio"
       }
