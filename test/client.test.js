@@ -35,6 +35,33 @@ test("listPoints stops once it has enough items", async (t) => {
   assert.equal(points.truncated, true);
 });
 
+test("listPoints uses the endpoint each data type supports", async (t) => {
+  const urls = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    urls.push(url);
+    return Response.json({});
+  });
+  const client = createClient({ getAccessToken: async () => "test-token", reauthHint: "Sign in again" });
+  for (const type of ["steps", "electrocardiogram", "irregular-rhythm-notification", "mindfulness-session"]) {
+    await client.listPoints(type, "session", "2026-12-01", "2026-12-02");
+  }
+  assert.deepEqual(urls.map((u) => u.pathname), [
+    "/v4/users/me/dataTypes/steps/dataPoints:reconcile",
+    "/v4/users/me/dataTypes/electrocardiogram/dataPoints",
+    "/v4/users/me/dataTypes/irregular-rhythm-notification/dataPoints",
+    "/v4beta/users/me/dataTypes/mindfulness-session/dataPoints:reconcile",
+  ]);
+  assert.match(urls[1].searchParams.get("filter"), /^electrocardiogram\.interval\.start_time >= "2026-12-01T00:00:00[+-]\d\d:\d\d"$/);
+});
+
+test("ECG recordings after the requested range are left out", async (t) => {
+  const ecg = (startTime) => ({ electrocardiogram: { interval: { startTime } } });
+  t.mock.method(globalThis, "fetch", async () => Response.json({ dataPoints: [ecg("2026-12-05T12:00:00Z"), ecg("2026-12-02T12:00:00Z")] }));
+  const client = createClient({ getAccessToken: async () => "test-token", reauthHint: "Sign in again" });
+  const points = await client.listPoints("electrocardiogram", "session", "2026-12-01", "2026-12-02");
+  assert.deepEqual([...points], [ecg("2026-12-02T12:00:00Z")]);
+});
+
 /** Client with scripted HTTP responses and an observable token refresh. */
 function retryClient(t, statuses) {
   const refreshes = [];
@@ -74,6 +101,13 @@ test("refreshes once even after using all transient retries", async (t) => {
   assert.deepEqual(await client.getIdentity(), { ok: true });
   assert.deepEqual(refreshes, [false, false, false, false, true]);
   assert.deepEqual(delays, [500, 1000, 2000]);
+});
+
+test("a disabled Google Health API is not reported as a missing permission", async (t) => {
+  const error = { status: "PERMISSION_DENIED", message: "disabled", details: [{ reason: "SERVICE_DISABLED" }] };
+  t.mock.method(globalThis, "fetch", async () => Response.json({ error }, { status: 403 }));
+  const client = createClient({ getAccessToken: async () => "test-token", reauthHint: "Sign in again" });
+  await assert.rejects(client.getIdentity(), /not enabled in your Google Cloud project/);
 });
 
 test("does not refresh a second time after another 401", async (t) => {

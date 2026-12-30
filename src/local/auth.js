@@ -54,7 +54,7 @@ async function refresh(secrets) {
     grant_type: "refresh_token",
   });
   if (!r.ok) {
-    if (r.body.error === "invalid_grant" || r.status === 400 || r.status === 401) throw new AuthError(EXPIRED);
+    if (r.body.error === "invalid_grant") throw new AuthError(EXPIRED);
     throw new Error(`Token refresh failed (${r.status}): ${r.body.error_description || r.body.error}`);
   }
   const updated = {
@@ -63,7 +63,6 @@ async function refresh(secrets) {
     expiresAt: Date.now() + (r.body.expires_in ?? 3599) * 1000,
     // Google may rotate the refresh token; keep the new one if present.
     refreshToken: r.body.refresh_token || secrets.refreshToken,
-    lastRefreshAt: new Date().toISOString(),
   };
   await saveSecrets(updated);
   return updated;

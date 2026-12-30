@@ -10,6 +10,7 @@ import {
   isClientApproved,
   OAuthError,
   renderApprovalDialog,
+  sanitizeText,
   validateCSRFToken,
   validateOAuthState,
 } from "./workers-oauth-utils.ts";
@@ -41,7 +42,12 @@ const page = (title, body, status = 200) =>
 function checkConfig(env) {
   const missing = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"].filter((k) => !env[k]);
   if (!env.OAUTH_KV) missing.push("OAUTH_KV (KV binding)");
-  return missing.length ? page("Setup incomplete", `<p>Missing Worker secrets: <code>${missing.join(", ")}</code>. See the README.</p>`, 500) : null;
+  if (!missing.length) return null;
+  return page(
+    "Setup incomplete",
+    `<p>Missing: <code>${missing.join(", ")}</code>.</p><p>In the Cloudflare dashboard open this Worker, then <b>Settings → Variables and Secrets</b>, add what is missing and reload this page.</p>`,
+    500,
+  );
 }
 
 function redirectToGoogle(request, env, stateToken, headers = {}) {
@@ -51,19 +57,31 @@ function redirectToGoogle(request, env, stateToken, headers = {}) {
   });
 }
 
-app.get("/", (c) =>
-  page(
-    "Google Health MCP",
-    `<p>This is a private <a href="https://github.com/stasnowaczyk/google-health-mcp">Google Health MCP</a> server.</p>` +
-      `<p>Add this URL as a custom connector in Claude:</p><p><code>${new URL("/mcp", c.req.url).href}</code></p>`,
-  ),
-);
+// The last two setup steps, with this Worker's own addresses ready to copy.
+app.get("/", (c) => {
+  const url = (path) => `<p><code style="user-select:all">${new URL(path, c.req.url).href}</code></p>`;
+  return (
+    checkConfig(c.env) ??
+    page(
+      "Google Health MCP",
+      `<p>Your server is running. Two steps left:</p><ol>` +
+        `<li>Open your <a href="https://console.cloud.google.com/auth/clients">Google OAuth client</a> and add this under <b>Authorized redirect URIs</b>:${url("/callback")}</li>` +
+        `<li>In Claude, open <b>Settings → Connectors → Add custom connector</b> and paste this URL:${url("/mcp")}</li></ol>` +
+        `<p>A new redirect URI can take a few minutes to work. <a href="https://github.com/stasnowaczyk/google-health-mcp#troubleshooting">Troubleshooting</a></p>`,
+    )
+  );
+});
 
 app.get("/authorize", async (c) => {
   const bad = checkConfig(c.env);
   if (bad) return bad;
-  const oauthReqInfo = await c.env.OAUTH_PROVIDER.parseAuthRequest(c.req.raw);
-  if (!oauthReqInfo.clientId) return c.text("Invalid request", 400);
+  let oauthReqInfo;
+  try {
+    oauthReqInfo = await c.env.OAUTH_PROVIDER.parseAuthRequest(c.req.raw);
+  } catch (e) {
+    // For example a connector added before this Worker was redeployed with an empty KV.
+    return page("Cannot connect", `<p>${sanitizeText(e.message)}</p><p>Remove the connector in Claude, add it again and retry.</p>`, 400);
+  }
 
   if (await isClientApproved(c.req.raw, oauthReqInfo.clientId, await cookieKey(c.env))) {
     const { stateToken } = await createOAuthState(oauthReqInfo, c.env.OAUTH_KV);
@@ -119,7 +137,7 @@ app.get("/callback", async (c) => {
   }
 
   const err = c.req.query("error");
-  if (err) return page("Sign-in cancelled", `<p>Google returned: <code>${err.replace(/[<>&"]/g, "")}</code>. Close this tab and try connecting again.</p>`, 400);
+  if (err) return page("Sign-in cancelled", `<p>Google returned: <code>${sanitizeText(err)}</code>. Close this tab and try connecting again.</p>`, 400);
   const code = c.req.query("code");
   if (!code) return c.text("Missing code", 400);
 
@@ -128,26 +146,29 @@ app.get("/callback", async (c) => {
     tokens = await exchangeGoogleCode(c.env, { code, redirectUri: new URL("/callback", c.req.url).href });
     user = await googleUserInfo(tokens.access_token);
   } catch (e) {
-    return page("Sign-in failed", `<p>${String(e.message).replace(/[<>&]/g, "")}</p>`, 502);
+    return page("Sign-in failed", `<p>${sanitizeText(e.message)}</p>`, 502);
   }
 
   const allowed = (c.env.ALLOWED_EMAILS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
   if (allowed.length && !allowed.includes(String(user.email).toLowerCase())) {
-    return page("Access denied", `<p>The Google account <b>${user.email}</b> is not allowed to use this server.</p>`, 403);
+    return page("Access denied", `<p>The Google account <b>${sanitizeText(String(user.email))}</b> is not in <code>ALLOWED_EMAILS</code>.</p>`, 403);
   }
   if (!tokens.refresh_token) {
     return page("Sign-in incomplete", "<p>Google did not return a refresh token. Remove this app's access at <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a> and connect again.</p>", 400);
   }
   const granted = (tokens.scope || "").split(" ");
-  const missing = SCOPES.filter((s) => !granted.includes(s));
+  const missingScopes = SCOPES.filter((s) => !granted.includes(s));
+  if (missingScopes.length === SCOPES.length) {
+    return page("No permissions granted", "<p>Google did not get permission to share any health data. Go back to Claude, connect again and tick every box on the Google screen.</p>", 400);
+  }
 
   const { redirectTo } = await c.env.OAUTH_PROVIDER.completeAuthorization({
     request: oauthReqInfo,
     userId: user.sub,
     scope: oauthReqInfo.scope,
-    metadata: { label: user.email, missingScopes: missing },
+    metadata: { label: user.email },
     // Encrypted by the OAuth provider; only decryptable with a token Claude holds.
-    props: { userId: user.sub, email: user.email, refreshToken: tokens.refresh_token },
+    props: { userId: user.sub, email: user.email, refreshToken: tokens.refresh_token, missingScopes, timeZone: c.req.raw.cf?.timezone },
   });
 
   const headers = new Headers({ Location: redirectTo });

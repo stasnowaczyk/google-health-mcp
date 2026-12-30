@@ -183,7 +183,7 @@ jobs:
           WORKER_URL: ${{ vars.WORKER_URL }}
         run: |
           set -o pipefail
-          npx wrangler deploy --message "$TAG" 2>&1 | tee deploy.log
+          npx wrangler deploy --var TIME_ZONE:Europe/Warsaw --message "$TAG" 2>&1 | tee deploy.log
           url="$WORKER_URL"
           [ -n "$url" ] || url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
           echo "url=$url" >> "$GITHUB_OUTPUT"

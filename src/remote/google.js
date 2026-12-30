@@ -51,7 +51,7 @@ export async function refreshGoogleToken(env, refreshToken, reauthHint) {
     grant_type: "refresh_token",
   });
   if (!r.ok) {
-    if (r.body.error === "invalid_grant" || r.status === 400 || r.status === 401) {
+    if (r.body.error === "invalid_grant") {
       throw new AuthError(`Google Health access expired or was revoked. ${reauthHint}.`);
     }
     throw new Error(`Google token refresh failed (${r.status}): ${r.body.error_description || r.body.error}`);

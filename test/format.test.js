@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDays, daysBetween, resolveRange, localMidnightIso, civilToString, getTimeZone, setTimeZone } from "../src/core/dates.js";
+import { addDays, daysBetween, resolveRange, localMidnightIso, civilToString, withTimeZone } from "../src/core/dates.js";
 import { formatSleep, formatRollup, formatWorkout } from "../src/core/format.js";
 
 test("date helpers", () => {
@@ -8,26 +8,24 @@ test("date helpers", () => {
   assert.equal(daysBetween("2026-03-01", "2026-03-08"), 7);
   assert.deepEqual(resolveRange("2026-12-01", "2026-12-07"), ["2026-12-01", "2026-12-07"]);
   assert.throws(() => resolveRange("2026-12-07", "2026-12-01"));
-  assert.equal(localMidnightIso("2026-12-10"), "2026-12-10T00:00:00+01:00");
-  assert.equal(localMidnightIso("2026-07-19"), "2026-07-19T00:00:00+02:00");
   assert.equal(civilToString({ year: 2026, month: 1, day: 5 }), "2026-01-05");
 });
 
-test("local midnight is right on the days the clocks change", (t) => {
-  const zone = getTimeZone();
-  t.after(() => setTimeZone(zone));
-  assert.equal(localMidnightIso("2026-03-29"), "2026-03-29T00:00:00+01:00");
-  assert.equal(localMidnightIso("2026-10-25"), "2026-10-25T00:00:00+02:00");
-  setTimeZone("America/New_York");
-  assert.equal(localMidnightIso("2026-03-08"), "2026-03-08T00:00:00-05:00");
-  assert.equal(localMidnightIso("2026-11-01"), "2026-11-01T00:00:00-04:00");
-  setTimeZone("Australia/Sydney");
-  assert.equal(localMidnightIso("2026-10-04"), "2026-10-04T00:00:00+10:00");
-  assert.equal(localMidnightIso("2026-04-05"), "2026-04-05T00:00:00+11:00");
+test("local midnight is right all year, including the days the clocks change", () => {
+  const expected = {
+    "Europe/Warsaw": { "2026-12-10": "+01:00", "2026-07-19": "+02:00", "2026-03-29": "+01:00", "2026-10-25": "+02:00" },
+    "America/New_York": { "2026-03-08": "-05:00", "2026-11-01": "-04:00" },
+    "Australia/Sydney": { "2026-10-04": "+10:00", "2026-04-05": "+11:00" },
+  };
+  for (const [zone, days] of Object.entries(expected)) {
+    for (const [day, offset] of Object.entries(days)) {
+      assert.equal(withTimeZone(zone, () => localMidnightIso(day)), `${day}T00:00:00${offset}`);
+    }
+  }
 });
 
 test("sleep formatting", () => {
-  const r = formatSleep({
+  const r = withTimeZone("Europe/Warsaw", () => formatSleep({
     dataPointName: "x",
     sleep: {
       interval: { startTime: "2026-12-09T22:30:00Z", endTime: "2026-12-10T06:00:00Z" },
@@ -41,7 +39,7 @@ test("sleep formatting", () => {
         ],
       },
     },
-  });
+  }));
   assert.equal(r.night_ending, "2026-12-10");
   assert.equal(r.start, "2026-12-09 23:30");
   assert.equal(r.asleep_h, 6.75);

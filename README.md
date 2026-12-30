@@ -148,7 +148,7 @@ The legacy Fitbit Web API was shut down in 2026; this server uses the [Google He
 
 1. Click the button, sign in to (or create) a free Cloudflare account and connect GitHub. It forks this repo, creates the KV namespace and asks for two secrets: `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (from the JSON).
 2. Note your Worker URL, e.g. `https://google-health-mcp.yourname.workers.dev`. Add `https://…workers.dev/callback` as a redirect URI in your Google OAuth client (Step 1.7).
-3. Recommended: in the Worker's *Settings → Variables and Secrets*, add a secret `ALLOWED_EMAILS` with your Gmail (only that account can sign in), and set the variable `TIME_ZONE` to your [IANA time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) (default `Europe/Warsaw`).
+3. Recommended: in the Worker's *Settings → Variables and Secrets*, add a secret `ALLOWED_EMAILS` with your Gmail (only that account can sign in). Your time zone is detected when you connect; to override it, add a secret `TIME_ZONE` with an [IANA name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
 4. In Claude: **Settings → Connectors → Add custom connector**, name `Google Health`, URL `https://…workers.dev/mcp`. Click *Connect*, approve, sign in with Google and tick every permission.
 
 The connector now works in Claude on the web, iOS, Android and desktop.
