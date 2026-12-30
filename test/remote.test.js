@@ -1,4 +1,4 @@
-// Runs the real Worker locally and signs in the way Claude does. Google is
+// Runs the real Worker locally and signs in the way Claude does. Google and npm are
 // replaced by the stub below, so nothing leaves this machine.
 import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
@@ -29,6 +29,7 @@ async function fakeGoogle(url, init) {
   }
   if (hostname === "openidconnect.googleapis.com") return json({ sub: "user-1", email: google.email });
   if (hostname === "health.googleapis.com") return json({});
+  if (hostname === "registry.npmjs.org") return json({ version: "99.0.0" });
   return json({ error: `unexpected request to ${hostname}` }, 500);
 }
 
@@ -159,6 +160,16 @@ test("the callback exchanges Google's code and returns to the client", async () 
   assert.equal(back.origin + back.pathname, CLIENT_CALLBACK);
   assert.equal(back.searchParams.get("state"), "client-state");
   assert.equal(google.tokenRequests[0].code, "google-code");
+});
+
+// Stays before every other tool call: the first one uses up this week's notice.
+test("the first answer mentions a newer version and the next one does not", async () => {
+  google.token = { refresh_token: "first-refresh" };
+  const token = await connect();
+  const { content } = await callTool(token, "health_sleep");
+  assert.equal(content.length, 2);
+  assert.match(content[1].text, /99\.0\.0 is available/);
+  assert.equal((await callTool(token, "health_sleep")).content.length, 1);
 });
 
 test("signing in gives the client a token that works on /mcp", async () => {

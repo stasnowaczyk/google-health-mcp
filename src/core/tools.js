@@ -69,19 +69,21 @@ const isMainNight = (n) => n.main_sleep === true && typeof n.asleep_min === "num
  * @param opts.client         createClient(...) result
  * @param opts.timeZone       IANA time zone of the person asking
  * @param opts.connectionInfo async () => extra fields for health_connection_status
+ * @param opts.updateNotice   async () => text about a newer version, or undefined
  */
-export function registerTools(server, { client, timeZone, connectionInfo = async () => ({}) }) {
+export function registerTools(server, { client, timeZone, connectionInfo = async () => ({}), updateNotice = async () => undefined }) {
   function tool(name, description, shape, handler) {
     server.registerTool(
       name,
       { description, inputSchema: z.object(shape), annotations: { readOnlyHint: true, openWorldHint: false } },
       async (args) => {
-        try {
-          const data = await withTimeZone(timeZone, () => handler(args ?? {}));
-          return { content: [{ type: "text", text: JSON.stringify(data) }] };
-        } catch (e) {
-          return { isError: true, content: [{ type: "text", text: e.message }] };
-        }
+        const result = await withTimeZone(timeZone, () => handler(args ?? {})).then(
+          (data) => ({ content: [{ type: "text", text: JSON.stringify(data) }] }),
+          (e) => ({ isError: true, content: [{ type: "text", text: e.message }] }),
+        );
+        const notice = await updateNotice();
+        if (notice) result.content.push({ type: "text", text: notice });
+        return result;
       },
     );
   }

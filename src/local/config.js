@@ -19,4 +19,7 @@ export const KEYCHAIN_ACCOUNT = "google-health";
 export const TIME_ZONE = pickTimeZone(process.env.GOOGLE_HEALTH_MCP_TZ, Intl.DateTimeFormat().resolvedOptions().timeZone);
 
 export const CLAUDE_CONFIG_PATH = `${process.env.HOME}/Library/Application Support/Claude/claude_desktop_config.json`;
+// Holds the time until which the server does not look for a newer version.
+export const UPDATE_QUIET_PATH = `${process.env.HOME}/Library/Caches/google-health-mcp/update-quiet-until`;
+
 export const CLAUDE_SERVER_KEY = "google-health";

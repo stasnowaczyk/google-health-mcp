@@ -66,7 +66,7 @@ When signing in, Google shows "Google hasn't verified this app". Click *Advanced
 <details>
 <summary><b>Deploy or update from the command line</b></summary>
 
-Your copy does not update itself. To get a new version, run this again: secrets and sign-ins are kept. If you renamed your Worker, add `-- --name your-worker` to the last command.
+To update, run this again: secrets and sign-ins are kept. If you renamed your Worker, add `-- --name your-worker` to the last command.
 
 ```bash
 git clone https://github.com/stasnowaczyk/google-health-mcp && cd google-health-mcp
@@ -93,6 +93,23 @@ npx -y @stasnowaczyk/google-health-mcp setup ~/Downloads/client_secret_*.json
 Then quit Claude Desktop (⌘Q) and reopen it. The same command with `status` checks the connection and with `logout` revokes access.
 
 </details>
+
+## Updating
+
+Your copy does not update itself. When a newer version is out, Claude tells you, at most once a week.
+
+**The first time**, connect your server to a fork of this repository:
+
+1. [Fork this repository](https://github.com/stasnowaczyk/google-health-mcp/fork).
+2. In the [Cloudflare dashboard](https://dash.cloudflare.com/?to=/:account/workers-and-pages), open your Worker, go to **Settings → Builds** and click **Disconnect**. Then click **Connect** and choose your fork and the `main` branch.
+3. On the same page, under **Deploy Hooks**, create a hook for `main` and trigger it. This builds the new version.
+4. Coming from a version before 1.5.2? Disconnect the connector in Claude and connect it again, so your time zone is detected.
+
+**Every time after that**, open your fork on GitHub and click **Sync fork → Update branch**. Cloudflare deploys it in a few minutes.
+
+To see your version, ask Claude to check your Google Health connection. If the build fails because the Worker has another name, merge the pull request Cloudflare opens in your fork.
+
+**Local version:** download the [latest extension](https://github.com/stasnowaczyk/google-health-mcp/releases/latest/download/google-health-mcp.mcpb) and double-click it. If you installed from the terminal, quit Claude Desktop (⌘Q) and reopen it.
 
 ## Troubleshooting
 
@@ -145,7 +162,7 @@ Sleep, HRV, heart rate, SpO₂, breathing, temperature, activity, workouts and G
 ## Privacy
 
 - Read-only: it cannot change anything in your Google account.
-- No health data is stored, and there are no analytics.
+- No health data is stored, and there are no analytics. The only extra request asks npm for the latest version number, about once a day.
 - Your Google sign-in token is encrypted in your own Cloudflare account, or kept in the macOS Keychain.
 
 Details in [PRIVACY.md](PRIVACY.md).

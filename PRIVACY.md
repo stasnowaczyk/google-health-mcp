@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 10 December 2026_
+_Last updated: 30 December 2026_
 
 Google Health MCP is open-source software that each user runs for themselves, either on their own computer or in their own Cloudflare account. This policy covers the software and any instance its operator runs for their own use.
 
@@ -11,6 +11,8 @@ With your consent, the software reads from the Google Health API: sleep, heart r
 ## How it is used
 
 Data is fetched only when you, through Claude, ask for it, and is sent only to the Claude session you connected. That transfer to Anthropic (the provider of Claude) is the purpose of the software and happens only with your consent, given when you approve the connection and sign in with Google. The data is not used for any other purpose, not sold, not shared with anyone else, and not used for advertising, credit or lending decisions, or to train models by this software. No person reads your data.
+
+To tell you about updates, the software asks the npm registry for its latest version number, at most about once a day. The request contains no health or account data. Like any web request, it shows npm the address of the server or computer that sends it.
 
 ## Storage
 

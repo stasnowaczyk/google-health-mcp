@@ -13,6 +13,7 @@ import { createMcpHandler, getMcpAuthContext } from "agents/mcp";
 import { createClient } from "../core/client.js";
 import { pickTimeZone } from "../core/dates.js";
 import { registerTools } from "../core/tools.js";
+import { createUpdateNotice } from "../core/update.js";
 import { GoogleHandler } from "./google-handler.js";
 import { refreshGoogleToken } from "./google.js";
 
@@ -31,6 +32,15 @@ async function googleAccessToken(props, forceRefresh) {
   return fresh.accessToken;
 }
 
+const QUIET_KEY = "update-notice:quiet";
+const updateNotice = createUpdateNotice({
+  version: VERSION,
+  store: {
+    isQuiet: () => workerEnv.OAUTH_KV.get(QUIET_KEY),
+    setQuiet: (seconds) => workerEnv.OAUTH_KV.put(QUIET_KEY, "1", { expirationTtl: seconds }),
+  },
+});
+
 function createServer() {
   const props = getMcpAuthContext()?.props;
   if (!props?.refreshToken) throw new Error("Not authenticated");
@@ -39,6 +49,7 @@ function createServer() {
   registerTools(server, {
     client: createClient({ getAccessToken: ({ forceRefresh }) => googleAccessToken(props, forceRefresh), reauthHint: REAUTH_HINT }),
     timeZone: pickTimeZone(workerEnv.TIME_ZONE, props.timeZone),
+    updateNotice,
     connectionInfo: async () => ({
       mode: "remote",
       account: props.email,

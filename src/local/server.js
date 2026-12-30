@@ -7,15 +7,19 @@
 //    as GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET; the first tool call then opens the
 //    Google sign-in page in the browser.
 
+import fs from "node:fs/promises";
+import path from "node:path";
+
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
 import { AuthError, createClient } from "../core/client.js";
 import { registerTools } from "../core/tools.js";
+import { createUpdateNotice } from "../core/update.js";
 import { getAccessToken, resetTokenCache, REAUTH_HINT } from "./auth.js";
 import { loadSecrets, saveSecrets } from "./keychain.js";
 import { signIn } from "./oauth.js";
-import { TIME_ZONE } from "./config.js";
+import { TIME_ZONE, UPDATE_QUIET_PATH } from "./config.js";
 
 const envCreds =
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
@@ -56,10 +60,23 @@ async function accessToken(opts) {
   }
 }
 
-const server = new McpServer({ name: "google-health", version: "1.5.3" }); // x-release-please-version
+const serverInfo = { name: "google-health", version: "1.5.3" }; // x-release-please-version
+const updateNotice = createUpdateNotice({
+  version: serverInfo.version,
+  store: {
+    isQuiet: async () => Date.now() < Number(await fs.readFile(UPDATE_QUIET_PATH, "utf8").catch(() => 0)),
+    setQuiet: async (seconds) => {
+      await fs.mkdir(path.dirname(UPDATE_QUIET_PATH), { recursive: true });
+      await fs.writeFile(UPDATE_QUIET_PATH, String(Date.now() + seconds * 1000));
+    },
+  },
+});
+
+const server = new McpServer(serverInfo);
 registerTools(server, {
   client: createClient({ getAccessToken: accessToken, reauthHint }),
   timeZone: TIME_ZONE,
+  updateNotice,
   connectionInfo: async () => {
     const s = await loadSecrets();
     if (s?.refreshToken) return { mode: envCreds ? "claude-desktop-extension" : "local", connected_at: s.connectedAt };

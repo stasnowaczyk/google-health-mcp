@@ -39,3 +39,7 @@ No environment variables are required. Optional: `GOOGLE_HEALTH_MCP_TZ` (IANA ti
 ## 4. Verify
 
 Call the `health_connection_status` tool. `"connected": true` means it works. If it reports that Google Health is not connected, repeat step 2.
+
+## 5. Updating
+
+`npx` fetches the latest version when the MCP client restarts. A tool answer may say that a newer version is available, at most once a week. For the Cloudflare version, follow [Updating in the README](README.md#updating).

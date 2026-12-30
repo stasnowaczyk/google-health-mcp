@@ -50,11 +50,28 @@ Działa w Claude na iOS, Androidzie, w przeglądarce i na komputerze. Potrzebuje
 
 Gotowe. Zapytaj Claude'a, jak spałeś.
 
-Serwer dla rodziny, zwykła aplikacja Google (gdy aplikacja osobista nie działa) i aktualizacje są opisane w [README](../README.md#setup).
+Serwer dla rodziny i zwykła aplikacja Google (gdy aplikacja osobista nie działa) są opisane w [README](../README.md#setup).
 
 ### Wersja lokalna (Claude Desktop na Macu)
 
 Zrób kroki 1 i 2. Potem pobierz [`google-health-mcp.mcpb`](https://github.com/stasnowaczyk/google-health-mcp/releases/latest/download/google-health-mcp.mcpb), kliknij go dwa razy i wklej Client ID oraz Client secret. Przy pierwszym pytaniu otworzy się logowanie Google: zaznacz wszystkie zgody i zapytaj jeszcze raz.
+
+## Aktualizacje
+
+Twoja kopia nie aktualizuje się sama. Gdy wyjdzie nowa wersja, Claude Ci o tym powie, najwyżej raz w tygodniu.
+
+**Za pierwszym razem** podłącz serwer do forka tego repozytorium:
+
+1. [Zrób fork repozytorium](https://github.com/stasnowaczyk/google-health-mcp/fork).
+2. W [panelu Cloudflare](https://dash.cloudflare.com/?to=/:account/workers-and-pages) otwórz swój Worker, wejdź w **Settings → Builds** i kliknij **Disconnect**. Potem kliknij **Connect** i wybierz swój fork oraz gałąź `main`.
+3. Na tej samej stronie, w sekcji **Deploy Hooks**, utwórz hook dla `main` i uruchom go. To zbuduje nową wersję.
+4. Masz wersję starszą niż 1.5.2? Rozłącz connector w Claude i połącz go ponownie, żeby wykryć Twoją strefę czasową.
+
+**Za każdym następnym razem** otwórz swój fork na GitHubie i kliknij **Sync fork → Update branch**. Cloudflare wdroży zmiany w kilka minut.
+
+Żeby zobaczyć swoją wersję, poproś Claude'a o sprawdzenie połączenia z Google Health. Jeśli build nie działa, bo Worker ma inną nazwę, zatwierdź pull request, który Cloudflare otworzy w Twoim forku.
+
+**Wersja lokalna:** pobierz [najnowsze rozszerzenie](https://github.com/stasnowaczyk/google-health-mcp/releases/latest/download/google-health-mcp.mcpb) i kliknij je dwa razy. Jeśli instalowałeś z terminala, zamknij Claude Desktop (⌘Q) i otwórz go ponownie.
 
 ## Problemy
 
