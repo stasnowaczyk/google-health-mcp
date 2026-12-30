@@ -15,13 +15,12 @@ Data is fetched only when you, through Claude, ask for it, and is sent only to t
 ## Storage
 
 - No health data is stored. Responses are passed straight to Claude.
-- The OAuth refresh token is stored encrypted: in the operator's Cloudflare Workers KV (remote mode) or the macOS Keychain (local mode). Short-lived access tokens are kept only in memory.
+- The OAuth refresh token is stored encrypted: in the operator's Cloudflare Workers KV (remote mode) or the macOS Keychain (local mode). Short-lived access tokens are kept in memory (remote mode) or next to the refresh token in the Keychain (local mode).
 - Data you share with Claude is handled under [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy).
 
 ## Your control
 
 When you revoke access or delete your Google account, the stored token stops working and no health data remains, because none is stored.
-
 
 You can revoke access at any time at <https://myaccount.google.com/permissions>, by disconnecting the connector in Claude, or with `npx -y @stasnowaczyk/google-health-mcp logout` (local mode). Revoking access makes the stored token useless.
 

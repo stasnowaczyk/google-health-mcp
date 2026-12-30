@@ -4,7 +4,7 @@
   "display_name": "Google Health MCP (unofficial)",
   "version": "1.5.1",
   "description": "Your Fitbit and Pixel Watch data in Claude: sleep, HRV, resting heart rate, activity, workouts and more. Read-only.",
-  "long_description": "Unofficial, open-source connector for the Google Health API. Ask Claude about your sleep stages, HRV, resting heart rate, SpO2, steps, Active Zone Minutes, workouts (with GPS routes), VO2 max, ECG, body and nutrition data. Read-only: it never writes to your account. Tokens are stored in the macOS Keychain and data goes straight from Google to Claude on your Mac.\n\nBefore installing, create your own free Google Cloud OAuth client (about 5 minutes, see the setup guide). After installing, the first question opens a Google sign-in page in your browser. Not affiliated with Google.",
+  "long_description": "Unofficial, open-source connector for the Google Health API. Ask Claude about your sleep stages, HRV, resting heart rate, SpO2, steps, Active Zone Minutes, workouts (with GPS routes), VO2 max, ECG, body and nutrition data. Read-only: it never writes to your account. Tokens are stored in the macOS Keychain and data goes straight from Google to Claude on your Mac.\n\nBefore installing, create your own free Google OAuth client (steps 1 and 2 of the setup guide). After installing, the first question opens a Google sign-in page in your browser. Not affiliated with Google.",
   "author": {
     "name": "Staś Nowaczyk",
     "url": "https://github.com/stasnowaczyk"
@@ -34,83 +34,83 @@
   "tools": [
     {
       "name": "health_daily_overview",
-      "description": "One-call recovery snapshot for a day: last night's sleep (duration, stages, efficiency), HRV, resting HR, SpO2, breathing rate, steps and Active Zone Minutes, plus a 7-day baseline for HRV and resting HR."
+      "description": "One-call recovery snapshot: sleep, HRV and resting HR (with 7-day baseline), SpO2, breathing rate, steps, Active Zone Minutes"
     },
     {
       "name": "health_readiness",
-      "description": "Training readiness for a day: compares today's HRV and resting heart rate with your own 28-day baseline and last night's sleep with your usual, then gives a verdict (hard_ok, easy, rest) with plain-language reasons."
+      "description": "Training call for today (train hard, easy or rest) from HRV and resting HR against your 28-day baseline and last night's sleep, with reasons"
     },
     {
       "name": "health_sleep",
-      "description": "Sleep sessions per night: bed/wake times, time asleep, awake time, efficiency, minutes and % in light/deep/REM, awakenings."
+      "description": "Bed/wake times, time asleep, efficiency, light/deep/REM minutes and %, awakenings, optional stage timeline"
     },
     {
       "name": "health_hrv",
-      "description": "Daily heart rate variability (RMSSD in ms, measured during sleep), deep-sleep RMSSD and non-REM heart rate."
+      "description": "Nightly HRV (RMSSD), deep-sleep RMSSD, non-REM heart rate"
     },
     {
       "name": "health_resting_heart_rate",
-      "description": "Daily resting heart rate (bpm)."
+      "description": "Daily resting heart rate"
     },
     {
       "name": "health_spo2_and_breathing",
-      "description": "Nightly blood oxygen (SpO2 average/low/high %) and breathing rate (breaths per minute during sleep)."
+      "description": "Nightly SpO2 (avg/low/high) and breathing rate"
     },
     {
       "name": "health_activity",
-      "description": "Daily activity totals: steps, distance (km), floors, elevation gain (m), Active Zone Minutes, active minutes by intensity, sedentary time, active and total calories."
+      "description": "Steps, distance, floors, elevation gain, Active Zone Minutes, active minutes by intensity, sedentary time, active and total calories"
     },
     {
       "name": "health_heart_rate_zones",
-      "description": "Minutes per day in Fitbit heart-rate zones (fat burn, cardio, peak) and total Active Zone Minutes (cardio/peak count double)."
+      "description": "Minutes per day in fat-burn / cardio / peak zones"
     },
     {
       "name": "health_heart_rate_intraday",
-      "description": "Heart rate through one day in fixed windows (avg/min/max per window)."
+      "description": "Heart rate through a day in fixed windows (avg/min/max)"
     },
     {
       "name": "health_workouts",
-      "description": "Workouts / exercise sessions recorded by Fitbit: type, duration, distance, average HR, calories, pace, time in HR zones, cadence, and whether GPS was recorded (see health_workout_route)."
+      "description": "Exercise sessions: type, duration, distance, avg HR, pace, HR zones, cadence"
     },
     {
       "name": "health_vo2max",
-      "description": "Cardio fitness (estimated VO2 max, ml/kg/min): daily score with fitness level, individual VO2 max readings and per-run VO2 max where the device records them."
+      "description": "Cardio fitness score (VO2 max) with fitness level, individual readings and per-run VO2 max"
     },
     {
       "name": "health_workout_route",
-      "description": "GPS route of a workout recorded with GPS (run, ride, walk, open-water swim): start and end point, distance, elevation gain, map bounds and a thinned list of track points (lat/lon/altitude)."
+      "description": "GPS route of a workout: start/end, distance, elevation gain, map bounds and track points"
     },
     {
       "name": "health_body",
-      "description": "Body measurements: weight (kg), body fat (%), height and BMI."
+      "description": "Weight, body fat %, height and BMI (smart scale or logged values)"
     },
     {
       "name": "health_temperature",
-      "description": "Nightly skin temperature measured during sleep (variation from your personal baseline, in °C) and any logged core body temperature readings."
+      "description": "Nightly skin temperature variation from your baseline, core body temperature readings"
     },
     {
       "name": "health_nutrition_and_hydration",
-      "description": "Food and water logged in the Fitbit / Google Health app (or synced from apps connected to it): daily calories, macros and water intake."
+      "description": "Logged food and water: daily calories, macros and water, optionally each meal"
     },
     {
       "name": "health_blood_glucose",
-      "description": "Blood glucose readings (mg/dL and mmol/L) with meal timing and source, if logged in the Google Health app or synced from a glucose meter."
+      "description": "Blood glucose readings (mg/dL and mmol/L) with meal timing"
     },
     {
       "name": "health_heart_rhythm",
-      "description": "ECG recordings taken with the Fitbit ECG app (result classification such as normal sinus rhythm or atrial fibrillation, average heart rate) and irregular heart rhythm notifications."
+      "description": "ECG results and irregular rhythm notifications (device-reported, not a diagnosis)"
     },
     {
       "name": "health_mindfulness",
-      "description": "Mindfulness and meditation sessions logged in the Fitbit / Google Health app (type, duration and, where available, heart rate during the session)."
+      "description": "Mindfulness and meditation sessions"
     },
     {
       "name": "health_raw_data",
-      "description": "Advanced: raw data points of any Google Health data type, for questions the other tools do not cover (e.g."
+      "description": "Advanced: raw records of any of 36 Google Health data types, for anything the tools above do not cover"
     },
     {
       "name": "health_connection_status",
-      "description": "Checks the Fitbit / Google Health connection (signed in, token works)."
+      "description": "Connection check"
     }
   ],
   "tools_generated": false,
