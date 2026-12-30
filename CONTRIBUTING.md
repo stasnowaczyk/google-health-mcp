@@ -13,7 +13,7 @@ Thanks for helping. Bug reports, fixes and new tools are all welcome.
 ```bash
 npm install
 npm test            # unit tests and a local sign-in to the Worker (Node >= 22.19)
-npm run dev         # remote Worker locally on http://localhost:8788
+npm run dev         # remote Worker locally on http://localhost:8788 (secrets in .dev.vars)
 npm run setup       # local mode for Claude Desktop (macOS)
 ```
 
@@ -33,5 +33,9 @@ The PR title becomes the commit on `main` and drives releases, so write it as a 
 2. Add or update a test in `test/` when you change formatting or date logic.
 3. Run `npm test` and `npx wrangler deploy --dry-run`.
 4. Describe what changed and how you tested it (which device, which tool).
+
+## Releases
+
+Fully automated with [release-please](https://github.com/googleapis/release-please). PR titles follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:` = minor, `fix:` = patch, `feat!:` = major; `docs:`, `chore:`, `ci:` do not release). After each merge to `main` a bot keeps a `chore: release X.Y.Z` PR up to date with the version bump and CHANGELOG. Merging it publishes everything: GitHub release with `google-health-mcp.mcpb`, npm (trusted publishing, with provenance), the MCP Registry and the maintainer's Cloudflare Worker (smoke test and automatic rollback). In a fork, deploy your Worker with `npm run deploy`.
 
 By contributing you agree that your contribution is licensed under the MIT License.

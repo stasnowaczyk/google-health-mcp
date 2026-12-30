@@ -2,13 +2,12 @@
 
 Read-only MCP server for the user's Fitbit / Pixel Watch data via the Google Health API. Local mode runs on **macOS** (tokens live in the macOS Keychain) and needs **Node.js 20+**.
 
-## 1. The user creates a Google OAuth client (manual, about 10 minutes)
+## 1. The user creates a Google OAuth client (manual, a few minutes)
 
-This step needs the user in a browser; you cannot do it for them. Point them to [Step 1 of the README](README.md#step-1-google-cloud-needed-for-both). In short:
+This step needs the user in a browser; you cannot do it for them. Point them to [Setup in the README](README.md#setup), steps 1 and 2. In short:
 
-1. Create a Google Cloud project and enable the Google Health API (`health.googleapis.com`).
-2. Configure the OAuth consent screen (External), add their Gmail as a test user and add the eight `googlehealth.*.readonly` scopes.
-3. Create an OAuth client of type **Web application** with the redirect URI `http://localhost:8765/oauth/callback`, and download its JSON file.
+1. Open <https://console.cloud.google.com/auth/overview/personal> while signed in to the Google account that the Fitbit / Google Health phone app uses (the client only works for the account that creates it), keep *Create a new project*, choose **Web application**, add the redirect URI `http://localhost:8765/oauth/callback` (leave JavaScript origins empty), tick *Use this client for an AI-powered agent*, let the user read and accept the data policy, click *Continue* and download the JSON file.
+2. Enable the Google Health API (`health.googleapis.com`) in the project that step created.
 
 Ask the user for the path of the downloaded JSON file (usually `~/Downloads/client_secret_….json`).
 
@@ -35,7 +34,7 @@ Check it with `npx -y @stasnowaczyk/google-health-mcp status`.
 }
 ```
 
-No environment variables are required. Optional: `GOOGLE_HEALTH_MCP_TZ` (IANA time zone, e.g. `Europe/Warsaw`).
+No environment variables are required. Optional: `GOOGLE_HEALTH_MCP_TZ` (IANA time zone, e.g. `America/New_York`; default: the computer's).
 
 ## 4. Verify
 
