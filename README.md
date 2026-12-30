@@ -101,13 +101,13 @@ Your copy does not update itself. When a newer version is out, Claude tells you,
 **The first time**, connect your server to a fork of this repository:
 
 1. [Fork this repository](https://github.com/stasnowaczyk/google-health-mcp/fork).
-2. In the [Cloudflare dashboard](https://dash.cloudflare.com/?to=/:account/workers-and-pages), open your Worker, go to **Settings → Builds** and click **Disconnect**. Then click **Connect** and choose your fork and the `main` branch.
-3. On the same page, under **Deploy Hooks**, create a hook for `main` and trigger it. This builds the new version.
+2. In the [Cloudflare dashboard](https://dash.cloudflare.com/?to=/:account/workers-and-pages), open your Worker, go to **Settings → Builds** and click **Disconnect**. Then click **Connect** and choose your fork and the `main` branch. The form may suggest your old repository, so change it.
+3. Start the first build with a commit: open your fork on GitHub, click **Add file → Create new file**, name it `start.txt`, type anything and click **Commit changes**. The new version is live in a few minutes.
 4. Coming from a version before 1.5.2? Disconnect the connector in Claude and connect it again, so your time zone is detected.
 
 **Every time after that**, open your fork on GitHub and click **Sync fork → Update branch**. Cloudflare deploys it in a few minutes.
 
-To see your version, ask Claude to check your Google Health connection. If the build fails because the Worker has another name, merge the pull request Cloudflare opens in your fork.
+To see your version, ask Claude to check your Google Health connection. If your Worker has another name, Cloudflare may open a pull request in your fork to change it. You can ignore it.
 
 **Local version:** download the [latest extension](https://github.com/stasnowaczyk/google-health-mcp/releases/latest/download/google-health-mcp.mcpb) and double-click it. If you installed from the terminal, quit Claude Desktop (⌘Q) and reopen it.
 
