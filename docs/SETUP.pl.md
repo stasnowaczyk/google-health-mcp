@@ -58,7 +58,7 @@ Zrób kroki 1 i 2. Potem pobierz [`google-health-mcp.mcpb`](https://github.com/s
 |---|---|
 | `redirect_uri_mismatch` | Adres przekierowania w Google musi się zgadzać co do znaku. Nowy może zacząć działać po ponad 5 minutach. |
 | „The Google Health API is not enabled” | Zrób krok 2 z właściwym projektem. |
-| „not linked to Google Health” | Zaloguj się tym samym kontem Google w aplikacji na telefonie. |
+| „not linked to Google Health” | Użyj konta Google, którym logujesz się w aplikacji Fitbit / Google Health na telefonie. Jeśli klucz powstał na innym koncie, powtórz krok 1 na właściwym. |
 | „Missing permission” | Rozłącz connector w Claude, połącz ponownie i zaznacz wszystkie zgody. |
 | „access expired or was revoked” | Połącz connector ponownie (lokalnie: uruchom `setup` jeszcze raz). |
 | `client_user_mismatch` | Aplikacja osobista działa tylko dla konta, które ją utworzyło. |

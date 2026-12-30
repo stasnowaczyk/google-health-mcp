@@ -96,7 +96,7 @@ Then quit Claude Desktop (⌘Q) and reopen it. The same command with `status` ch
 |---|---|
 | `redirect_uri_mismatch` | The redirect URI in your Google client must match exactly. A new one can take 5+ minutes to work. |
 | "The Google Health API is not enabled" | Do step 2, with the right project selected. |
-| "not linked to Google Health" | Sign in to the Fitbit / Google Health phone app with the same Google account. |
+| "not linked to Google Health" | Use the Google account your Fitbit / Google Health phone app is signed in to. If you made the key with a different account, repeat step 1 with the right one. |
 | "Missing permission" | Disconnect the connector in Claude, connect again and tick every box. |
 | "access expired or was revoked" | Reconnect the connector (local: run `setup` again). If it happens every 7 days, your Google app is still in *Testing*: publish it. |
 | `client_user_mismatch` | A personal Google app only works for the account that created it. |
