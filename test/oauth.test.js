@@ -26,7 +26,7 @@ test("the browser tab reports success once Google has issued tokens", async (t) 
   const r = await run(t, Response.json({ access_token: "a", refresh_token: "r", expires_in: 3600 }));
   assert.equal(r.tokens.value.refreshToken, "r");
   assert.equal(r.status, 200);
-  assert.match(r.html, /connected/);
+  assert.match(r.html, /Signed in to Google/);
 });
 
 test("a wrong client secret is shown in the browser tab, not reported as success", async (t) => {
