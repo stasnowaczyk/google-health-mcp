@@ -23,7 +23,7 @@ Data is fetched only when you, through Claude, ask for it, and is sent only to t
 When you revoke access or delete your Google account, the stored token stops working and no health data remains, because none is stored.
 
 
-You can revoke access at any time at <https://myaccount.google.com/permissions>, by disconnecting the connector in Claude, or with `./health logout` (local mode). Revoking access makes the stored token useless.
+You can revoke access at any time at <https://myaccount.google.com/permissions>, by disconnecting the connector in Claude, or with `npx -y @stasnowaczyk/google-health-mcp logout` (local mode). Revoking access makes the stored token useless.
 
 ## Google API Services User Data Policy
 

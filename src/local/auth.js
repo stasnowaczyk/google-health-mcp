@@ -5,8 +5,6 @@ import { TOKEN_URL, REDIRECT_URI } from "./config.js";
 import { loadSecrets, saveSecrets } from "./keychain.js";
 import { AuthError } from "../core/client.js";
 
-export { AuthError };
-
 export const REAUTH_HINT = `In Terminal, run: npx -y @stasnowaczyk/google-health-mcp setup`;
 const NOT_SET_UP = `Google Health is not connected yet. ${REAUTH_HINT}.`;
 const EXPIRED = `Google Health access expired or was revoked. ${REAUTH_HINT} to sign in again.`;

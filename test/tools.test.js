@@ -1,12 +1,11 @@
 // Runs the real tool handlers against a fake Google Health client.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { z } from "zod";
 import { registerTools } from "../src/core/tools.js";
 
 function loadTools(client) {
   const tools = {};
-  registerTools({ registerTool: (name, _config, handler) => (tools[name] = handler) }, { client, z });
+  registerTools({ registerTool: (name, _config, handler) => (tools[name] = handler), registerPrompt() {} }, { client, timeZone: "Europe/Warsaw" });
   return tools;
 }
 
@@ -42,10 +41,45 @@ test("health_daily_overview reports a failed activity request", async () => {
   assert.equal(r.activity_unavailable.steps, "API is down");
 });
 
+test("health_activity merges Google's daily totals into one flat record per day", async () => {
+  // Sums arrive as strings; a type without data for the day has no value field.
+  const totals = {
+    steps: { steps: { countSum: "11908" } },
+    distance: { distance: { millimetersSum: "8830000" } },
+    altitude: { altitude: { gainMillimetersSum: "42000" } },
+    "active-zone-minutes": { activeZoneMinutes: { sumInFatBurnHeartZone: "101", sumInCardioHeartZone: "4", sumInPeakHeartZone: "0" } },
+    "active-minutes": { activeMinutes: { activeMinutesRollupByActivityLevel: [{ activityLevel: "LIGHT", activeMinutesSum: "166" }] } },
+    "sedentary-period": { sedentaryPeriod: { durationSum: "42420s" } },
+    "total-calories": { totalCalories: { kcalSum: 3568.82 } },
+  };
+  const client = { dailyRollUp: async (type) => [{ civilStartTime: { date: day(25) }, ...totals[type] }] };
+  const range = { start_date: "2026-12-25", end_date: "2026-12-25" };
+  const { days } = await call(client, "health_activity", range);
+  assert.deepEqual(days, [{
+    date: "2026-12-25", steps: 11908, distance_km: 8.83, elevation_gain_m: 42, active_zone_minutes: 105,
+    active_min: { light: 166 }, sedentary_min: 707, total_kcal: 3569,
+  }]);
+
+  // Google counts each cardio minute twice.
+  const zones = await call(client, "health_heart_rate_zones", range);
+  assert.deepEqual(zones.days, [{ date: "2026-12-25", fat_burn_min: 101, cardio_min: 2, peak_min: 0, active_zone_minutes: 105 }]);
+});
+
 test("health_sleep lists naps but keeps them out of the averages", async () => {
   const r = await call({ listPoints: async () => nightAndNap }, "health_sleep", { start_date: "2026-12-10", end_date: "2026-12-10" });
   assert.equal(r.nights.length, 2);
   assert.deepEqual(r.averages_main_sleep, { asleep_min: 460, efficiency_pct: 96, nights: 1 });
+});
+
+test("health_sleep averages each metric over the nights that have it", async () => {
+  const averages = async (...summaries) => {
+    const nights = summaries.map((summary) => ({ sleep: { metadata: { mainSleep: true }, summary } }));
+    return (await call({ listPoints: async () => nights }, "health_sleep")).averages_main_sleep;
+  };
+  const full = { minutesAsleep: 360, minutesInSleepPeriod: 400 };
+  assert.deepEqual(await averages(full, { minutesAsleep: 420 }), { asleep_min: 390, efficiency_pct: 90, nights: 2 });
+  assert.deepEqual(await averages({ minutesAsleep: 420 }), { asleep_min: 420, nights: 1 });
+  assert.deepEqual(await averages(full, { minutesAsleep: 0, minutesInSleepPeriod: 400 }), { asleep_min: 180, efficiency_pct: 45, nights: 2 });
 });
 
 test("health_readiness judges the night, not a later nap", async () => {

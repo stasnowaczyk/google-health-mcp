@@ -76,7 +76,6 @@ sequenceDiagram
 | `src/core/` | Google Health API client (retries, error hints), 19 MCP tools, response formatting, date handling |
 | `src/remote/` | Cloudflare Worker: OAuth provider, Google sign-in handler, streamable HTTP MCP endpoint |
 | `src/local/` | Claude Desktop stdio server, setup wizard, macOS Keychain storage; `cli.js` is the npm/npx entry point |
-| `health` | Wrapper script for the local mode from a clone (`./health setup`, `status`, `logout`) |
 | `server.json` | Listing for the official [MCP Registry](https://registry.modelcontextprotocol.io) |
 
 ## Tools
@@ -177,7 +176,7 @@ npx -y @stasnowaczyk/google-health-mcp setup ~/Downloads/client_secret_*.json
 
 A browser opens: sign in, tick every permission. The script stores tokens in the macOS Keychain and registers the server in Claude Desktop. Quit Claude Desktop (⌘Q) and reopen it.
 
-Run the same command with `status` to check the connection, `setup` to sign in again, or `logout` to revoke access. Working from a clone instead? `./health setup | status | logout` does the same.
+Run the same command with `status` to check the connection, `setup` to sign in again, or `logout` to revoke access. From a clone, use `npm run setup`, `npm run status` or `npm run logout`.
 
 ## Troubleshooting
 

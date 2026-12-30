@@ -9,11 +9,10 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { z } from "zod";
 
-import { createClient } from "../core/client.js";
+import { AuthError, createClient } from "../core/client.js";
 import { registerTools } from "../core/tools.js";
-import { getAccessToken, resetTokenCache, AuthError, REAUTH_HINT } from "./auth.js";
+import { getAccessToken, resetTokenCache, REAUTH_HINT } from "./auth.js";
 import { loadSecrets, saveSecrets } from "./keychain.js";
 import { signIn } from "./oauth.js";
 import { TIME_ZONE } from "./config.js";
@@ -60,7 +59,6 @@ async function accessToken(opts) {
 const server = new McpServer({ name: "google-health", version: "1.5.1" }); // x-release-please-version
 registerTools(server, {
   client: createClient({ getAccessToken: accessToken, reauthHint }),
-  z,
   timeZone: TIME_ZONE,
   connectionInfo: async () => {
     const s = await loadSecrets();

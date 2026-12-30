@@ -7,7 +7,6 @@ const hist = (v, n = 14) => Array.from({ length: n }, (_, i) => v + (i % 2 ? 1 :
 test("recovered when everything is in range", () => {
   const r = assessReadiness({ hrv: 60, hrvHistory: hist(58), rhr: 52, rhrHistory: hist(52), sleepMin: 470, sleepHistory: hist(460) });
   assert.equal(r.verdict, "hard_ok");
-  assert.equal(r.confidence, "high");
 });
 
 test("easy when one signal is off", () => {

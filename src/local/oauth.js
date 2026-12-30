@@ -4,7 +4,8 @@
 import crypto from "node:crypto";
 import http from "node:http";
 import { execFile } from "node:child_process";
-import { AUTH_URL, REDIRECT_PORT, REDIRECT_URI, SCOPES } from "./config.js";
+import { AUTH_URL, REDIRECT_PORT, REDIRECT_URI } from "./config.js";
+import { SCOPES } from "../core/client.js";
 import { exchangeCode } from "./auth.js";
 
 const escapeHtml = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);

@@ -1,6 +1,27 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { localTime, pickTimeZone, resolveRange, withTimeZone } from "../src/core/dates.js";
+import { addDays, civilToString, daysBetween, localMidnightIso, localTime, pickTimeZone, resolveRange, withTimeZone } from "../src/core/dates.js";
+
+test("date helpers", () => {
+  assert.equal(addDays("2026-12-31", 1), "2027-01-01");
+  assert.equal(daysBetween("2026-03-01", "2026-03-08"), 7);
+  assert.deepEqual(resolveRange("2026-12-01", "2026-12-07"), ["2026-12-01", "2026-12-07"]);
+  assert.throws(() => resolveRange("2026-12-07", "2026-12-01"));
+  assert.equal(civilToString({ year: 2026, month: 1, day: 5 }), "2026-01-05");
+});
+
+test("local midnight is right all year, including the days the clocks change", () => {
+  const expected = {
+    "Europe/Warsaw": { "2026-12-10": "+01:00", "2026-07-19": "+02:00", "2026-03-29": "+01:00", "2026-10-25": "+02:00" },
+    "America/New_York": { "2026-03-08": "-05:00", "2026-11-01": "-04:00" },
+    "Australia/Sydney": { "2026-10-04": "+10:00", "2026-04-05": "+11:00" },
+  };
+  for (const [zone, days] of Object.entries(expected)) {
+    for (const [day, offset] of Object.entries(days)) {
+      assert.equal(withTimeZone(zone, () => localMidnightIso(day)), `${day}T00:00:00${offset}`);
+    }
+  }
+});
 
 test("resolveRange rejects impossible dates at either end of a range", () => {
   for (const date of ["2026-02-29", "2026-04-31", "2026-00-01", "2026-13-01", "2026-03-00"]) {

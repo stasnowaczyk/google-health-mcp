@@ -1,33 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDays, daysBetween, resolveRange, localMidnightIso, civilToString, withTimeZone } from "../src/core/dates.js";
-import { formatSleep, formatRollup, formatWorkout } from "../src/core/format.js";
-
-test("date helpers", () => {
-  assert.equal(addDays("2026-12-31", 1), "2027-01-01");
-  assert.equal(daysBetween("2026-03-01", "2026-03-08"), 7);
-  assert.deepEqual(resolveRange("2026-12-01", "2026-12-07"), ["2026-12-01", "2026-12-07"]);
-  assert.throws(() => resolveRange("2026-12-07", "2026-12-01"));
-  assert.equal(civilToString({ year: 2026, month: 1, day: 5 }), "2026-01-05");
-});
-
-test("local midnight is right all year, including the days the clocks change", () => {
-  const expected = {
-    "Europe/Warsaw": { "2026-12-10": "+01:00", "2026-07-19": "+02:00", "2026-03-29": "+01:00", "2026-10-25": "+02:00" },
-    "America/New_York": { "2026-03-08": "-05:00", "2026-11-01": "-04:00" },
-    "Australia/Sydney": { "2026-10-04": "+10:00", "2026-04-05": "+11:00" },
-  };
-  for (const [zone, days] of Object.entries(expected)) {
-    for (const [day, offset] of Object.entries(days)) {
-      assert.equal(withTimeZone(zone, () => localMidnightIso(day)), `${day}T00:00:00${offset}`);
-    }
-  }
-});
+import { withTimeZone } from "../src/core/dates.js";
+import { clean, formatSleep, formatWorkout, parseTcxRoute } from "../src/core/format.js";
 
 test("sleep formatting", () => {
   const r = withTimeZone("Europe/Warsaw", () => formatSleep({
-    dataPointName: "x",
-    sleep: {
       interval: { startTime: "2026-12-09T22:30:00Z", endTime: "2026-12-10T06:00:00Z" },
       type: "STAGES",
       metadata: { mainSleep: true },
@@ -38,7 +15,6 @@ test("sleep formatting", () => {
           { type: "LIGHT", minutes: "245", count: "20" }, { type: "AWAKE", minutes: "45", count: "18" },
         ],
       },
-    },
   }));
   assert.equal(r.night_ending, "2026-12-10");
   assert.equal(r.start, "2026-12-09 23:30");
@@ -49,19 +25,16 @@ test("sleep formatting", () => {
   assert.equal(r.awakenings, 18);
 });
 
-test("rollup + workout formatting", () => {
-  const r = formatRollup({ civilStartTime: { date: { year: 2026, month: 12, day: 9 } }, civilEndTime: {}, steps: { countSum: "10234" } });
-  assert.deepEqual(r, { date: "2026-12-09", steps: { countSum: 10234 } });
-  const w = formatWorkout({ exercise: { interval: { startTime: "2026-12-09T16:00:00Z", endTime: "2026-12-09T17:00:00Z" }, exerciseType: "RUNNING", displayName: "Run", activeDuration: "3540s",
-    metricsSummary: { distanceMillimeters: 10012000, averageHeartRateBeatsPerMinute: "142", averagePaceSecondsPerMeter: 0.336 } } });
+test("workout formatting", () => {
+  const w = formatWorkout({ interval: { startTime: "2026-12-09T16:00:00Z", endTime: "2026-12-09T17:00:00Z" }, exerciseType: "RUNNING", displayName: "Run", activeDuration: "3540s",
+    metricsSummary: { distanceMillimeters: 10012000, averageHeartRateBeatsPerMinute: "142", averagePaceSecondsPerMeter: 0.336 } });
   assert.equal(w.active_min, 59);
   assert.equal(w.distance_km, 10.01);
   assert.equal(w.avg_hr_bpm, 142);
   assert.equal(w.avg_pace_min_per_km, 5.6);
 });
 
-test("parseTcxRoute summarises a GPS track", async () => {
-  const { parseTcxRoute } = await import("../src/core/format.js");
+test("parseTcxRoute summarises a GPS track", () => {
   const tp = (t, la, lo, a, d) => `<Trackpoint><Time>${t}</Time><Position><LatitudeDegrees>${la}</LatitudeDegrees><LongitudeDegrees>${lo}</LongitudeDegrees></Position><AltitudeMeters>${a}</AltitudeMeters><DistanceMeters>${d}</DistanceMeters></Trackpoint>`;
   const r = parseTcxRoute(`<Track>${tp("2026-12-06T09:00:00Z", 54.5, 18.5, 10, 0)}${tp("2026-12-06T09:05:00Z", 54.51, 18.52, 25, 1000)}${tp("2026-12-06T09:10:00Z", 54.52, 18.53, 15, 2100)}</Track>`);
   assert.equal(r.points, 3);
@@ -73,4 +46,9 @@ test("parseTcxRoute summarises a GPS track", async () => {
   const flat = parseTcxRoute(tp("2026-12-06T09:00:00Z", 54.5, 18.5, "", 0) + tp("2026-12-06T09:05:00Z", 54.51, 18.52, "", 1000));
   assert.equal(flat.points, 2);
   assert.equal(flat.elevation_gain_m, undefined);
+});
+
+test("clean keeps one local time and drops ids", () => {
+  const raw = { interval: { startTime: "2026-12-28T18:08:00Z", startUtcOffset: "3600s", civilStartTime: { date: { year: 2026, month: 12, day: 28 } } }, dataPointName: "x", activeZoneMinutes: "1" };
+  assert.deepEqual(withTimeZone("Europe/Warsaw", () => clean(raw)), { interval: { startLocal: "2026-12-28 19:08" }, activeZoneMinutes: 1 });
 });

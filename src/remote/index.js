@@ -9,7 +9,6 @@ import { env as workerEnv } from "cloudflare:workers";
 import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler, getMcpAuthContext } from "agents/mcp";
-import { z } from "zod";
 
 import { createClient } from "../core/client.js";
 import { pickTimeZone } from "../core/dates.js";
@@ -39,7 +38,6 @@ function createServer() {
   const server = new McpServer({ name: "google-health", version: VERSION });
   registerTools(server, {
     client: createClient({ getAccessToken: ({ forceRefresh }) => googleAccessToken(props, forceRefresh), reauthHint: REAUTH_HINT }),
-    z,
     timeZone: pickTimeZone(workerEnv.TIME_ZONE, props.timeZone),
     connectionInfo: async () => ({
       mode: "remote",

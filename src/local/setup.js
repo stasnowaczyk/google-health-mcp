@@ -2,19 +2,19 @@
 // One-time setup wizard: connects your Google account, stores tokens in the
 // macOS Keychain and registers the server in Claude Desktop.
 //
-//   ./health setup    connect (or reconnect) your account
-//   ./health status   check the connection
-//   ./health logout   revoke access and delete stored tokens
+//   setup    connect (or reconnect) your account
+//   status   check the connection
+//   logout   revoke access and delete stored tokens
 
 import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 
-import { REVOKE_URL, SCOPES, CLAUDE_CONFIG_PATH, CLAUDE_SERVER_KEY } from "./config.js";
+import { REVOKE_URL, CLAUDE_CONFIG_PATH, CLAUDE_SERVER_KEY } from "./config.js";
 import { openInBrowser, signIn } from "./oauth.js";
 import { loadSecrets, saveSecrets, deleteSecrets } from "./keychain.js";
-import { createClient } from "../core/client.js";
+import { createClient, SCOPES } from "../core/client.js";
 import { getAccessToken, REAUTH_HINT } from "./auth.js";
 const { getIdentity } = createClient({ getAccessToken, reauthHint: REAUTH_HINT });
 
@@ -77,7 +77,7 @@ function registerInClaude() {
 async function status() {
   const s = await loadSecrets();
   if (!s?.refreshToken) {
-    say(c.r("✗ Not connected.") + " Run: npx -y @stasnowaczyk/google-health-mcp setup");
+    say(c.r("✗ Not connected.") + ` ${REAUTH_HINT}`);
     return;
   }
   try {
@@ -87,7 +87,7 @@ async function status() {
     say(c.r("✗ ") + e.message);
   }
   const cfg = fs.existsSync(CLAUDE_CONFIG_PATH) ? JSON.parse(fs.readFileSync(CLAUDE_CONFIG_PATH, "utf8")) : {};
-  say(cfg.mcpServers?.[CLAUDE_SERVER_KEY] ? c.g("✓ Registered in Claude Desktop") : c.r("✗ Not in Claude Desktop") + " (run: npx -y @stasnowaczyk/google-health-mcp setup)");
+  say(cfg.mcpServers?.[CLAUDE_SERVER_KEY] ? c.g("✓ Registered in Claude Desktop") : c.r("✗ Not in Claude Desktop") + ` (${REAUTH_HINT})`);
 }
 
 async function logout() {

@@ -3,11 +3,26 @@
 import { civilToString, localTime } from "./dates.js";
 
 const NUMERIC = /^-?\d+(\.\d+)?$/;
-const num = (v) => (typeof v === "string" && NUMERIC.test(v) ? Number(v) : v);
-const round = (v, d = 1) => (typeof v === "number" ? Math.round(v * 10 ** d) / 10 ** d : v);
-const minutes = (dur) => (typeof dur === "string" && dur.endsWith("s") ? Math.round(parseFloat(dur) / 60) : undefined);
+export const num = (v) => (typeof v === "string" && NUMERIC.test(v) ? Number(v) : v);
+export const round = (v, d = 1) => (typeof v === "number" ? Math.round(v * 10 ** d) / 10 ** d : v);
+export const minutes = (dur) => (typeof dur === "string" && dur.endsWith("s") ? Math.round(parseFloat(dur) / 60) : undefined);
 
-/** Generic cleaner: drops ids/offsets, converts numeric strings, flattens times. */
+export const omit = (obj, keys) => Object.fromEntries(Object.entries(obj).filter(([k]) => !keys.includes(k)));
+export const civilDate = (v) => civilToString(v.date);
+
+/** Mean of the numbers in a list, or undefined when there are none. */
+export function average(values) {
+  const numbers = values.filter(Number.isFinite);
+  return numbers.length ? numbers.reduce((a, b) => a + b, 0) / numbers.length : undefined;
+}
+
+// Ids, and time fields that repeat what startLocal / endLocal / physicalLocal already say.
+const NOISE = [
+  "name", "dataPointName", "dataSource", "createTime", "updateTime",
+  "startUtcOffset", "endUtcOffset", "utcOffset", "civilStartTime", "civilEndTime", "civilTime",
+];
+
+/** Generic cleaner: drops noise, converts numeric strings, flattens times. */
 export function clean(value) {
   if (Array.isArray(value)) return value.map(clean);
   if (value && typeof value === "object") {
@@ -16,7 +31,7 @@ export function clean(value) {
     if (isCivil && value.date?.year !== undefined) return civilToString(value);
     const out = {};
     for (const [k, v] of Object.entries(value)) {
-      if (["name", "dataPointName", "dataSource", "startUtcOffset", "endUtcOffset", "utcOffset", "createTime", "updateTime"].includes(k)) continue;
+      if (NOISE.includes(k)) continue;
       if (k === "physicalTime" || k === "startTime" || k === "endTime") {
         out[k.replace("Time", "") + "Local"] = localTime(v);
         continue;
@@ -29,13 +44,7 @@ export function clean(value) {
   return typeof n === "number" && !Number.isInteger(n) ? round(n, 2) : n;
 }
 
-/** The data-type payload of a reconciled data point, e.g. point.dailyRestingHeartRate. */
-export function payload(point, key) {
-  return point[key] ?? Object.values(point).find((v) => v && typeof v === "object" && !Array.isArray(v));
-}
-
-export function formatSleep(point, { timeline = false } = {}) {
-  const s = point.sleep ?? point;
+export function formatSleep(s, { timeline = false } = {}) {
   const sum = s.summary || {};
   const stages = {};
   for (const st of sum.stagesSummary || []) stages[st.type.toLowerCase()] = { minutes: num(st.minutes), count: num(st.count) };
@@ -66,17 +75,7 @@ export function formatSleep(point, { timeline = false } = {}) {
   return rec;
 }
 
-/** Daily roll-up point -> { date, ...values } using whichever value field is present. */
-export function formatRollup(p) {
-  const { civilStartTime, civilEndTime, startTime, endTime, ...rest } = p;
-  const [key, val] = Object.entries(rest)[0] || [];
-  const date = civilStartTime ? civilToString(civilStartTime)?.replace(/ 00:00$/, "") : localTime(startTime);
-  if (!key) return { date };
-  return { date, [key]: clean(val) };
-}
-
-export function formatWorkout(point) {
-  const e = point.exercise ?? point;
+export function formatWorkout(e) {
   const m = e.metricsSummary || {};
   const hz = m.heartRateZoneDurations || {};
   return {
@@ -132,6 +131,3 @@ export function parseTcxRoute(xml, maxPoints = 150) {
     track: thin,
   };
 }
-
-export const dailyDate = (p) => civilToString(p?.date);
-export { num, round };
