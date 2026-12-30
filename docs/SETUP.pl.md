@@ -21,7 +21,11 @@ Sen jest przypisany do dnia, w którym się obudziłeś. Dane pojawiają się po
 
 Działa w Claude na iOS, Androidzie, w przeglądarce i na komputerze. Potrzebujesz konta Google, którym logujesz się w aplikacji Fitbit / Google Health na telefonie, oraz darmowych kont GitHub i Cloudflare. Bez terminala. Używasz tylko Claude Desktop na Macu? [Wersja lokalna](#wersja-lokalna-claude-desktop-na-macu) nie wymaga GitHuba ani Cloudflare.
 
-**1. Utwórz klucz Google.** Otwórz stronę [aplikacji osobistej](https://console.cloud.google.com/auth/overview/personal), zalogowany tym samym kontem Google. Wypełnij ją tak (w nawiasach nazwy po angielsku) i kliknij *Dalej* (*Continue*):
+**1. Utwórz klucz Google.** Otwórz stronę [aplikacji osobistej](https://console.cloud.google.com/auth/overview/personal).
+
+   > **Najpierw sprawdź konto w prawym górnym rogu.** Musi to być konto Google, którego używasz w aplikacji Fitbit / Google Health na telefonie. Klucz działa tylko dla konta, które go utworzyło.
+
+   Wypełnij ją tak (w nawiasach nazwy po angielsku) i kliknij *Dalej* (*Continue*):
    - **Projekt** (*Select project*): zostaw tworzenie nowego projektu
    - **Typ aplikacji** (*Application type*): aplikacja internetowa (*Web application*)
    - **Nazwa** (*Name*): zostaw proponowaną, widzisz ją tylko Ty

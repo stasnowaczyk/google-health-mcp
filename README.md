@@ -20,7 +20,11 @@ Gives Claude read-only access to your **Google Health** data: Fitbit, Pixel Watc
 
 Works in Claude on iOS, Android, web and desktop. You need a Google account that is signed in to the Fitbit / Google Health phone app, plus free GitHub and Cloudflare accounts. No terminal. Only using Claude Desktop on a Mac? The [local version](#local-version-claude-desktop-on-a-mac) skips GitHub and Cloudflare.
 
-**1. Create your Google key.** Open Google's [personal app page](https://console.cloud.google.com/auth/overview/personal) with the same Google account. Fill it in like this and click *Continue*:
+**1. Create your Google key.** Open Google's [personal app page](https://console.cloud.google.com/auth/overview/personal).
+
+   > **Check the account at the top right first.** It must be the Google account your Fitbit / Google Health phone app uses. The key works only for the account that creates it.
+
+   Fill the page in like this and click *Continue*:
    - **Select project:** keep *Create a new project*
    - **Application type:** *Web application*
    - **Name:** keep the suggested one, only you see it
