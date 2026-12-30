@@ -4,14 +4,11 @@
   "main": "src/remote/index.js",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
-  "vars": {
-    // IANA time zone used for "today" and for local times.
-    "TIME_ZONE": "Europe/Warsaw"
-  },
   // Secrets (set with `npx wrangler secret put NAME` or in the dashboard):
   //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
   // Optional secrets:
   //   ALLOWED_EMAILS         comma-separated Google accounts allowed to sign in (recommended)
+  //   TIME_ZONE              IANA name, e.g. Europe/Warsaw; default: detected when you connect
   //   COOKIE_ENCRYPTION_KEY  key for consent cookies (derived from the client secret if unset)
   "kv_namespaces": [{ "binding": "OAUTH_KV" }],
   "observability": { "enabled": true },

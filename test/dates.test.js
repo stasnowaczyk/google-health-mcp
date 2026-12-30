@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveRange } from "../src/core/dates.js";
+import { localTime, pickTimeZone, resolveRange, withTimeZone } from "../src/core/dates.js";
 
 test("resolveRange rejects impossible dates at either end of a range", () => {
   for (const date of ["2026-02-29", "2026-04-31", "2026-00-01", "2026-13-01", "2026-03-00"]) {
@@ -21,4 +21,17 @@ test("resolveRange treats an empty date as not provided", () => {
 test("resolveRange accepts leap days and keeps the inclusive default range", () => {
   assert.deepEqual(resolveRange(undefined, "2024-02-29"), ["2024-02-23", "2024-02-29"]);
   assert.deepEqual(resolveRange("2024-02-29", "2024-03-01"), ["2024-02-29", "2024-03-01"]);
+});
+
+test("concurrent calls keep their own time zone", async () => {
+  const at = (zone) => withTimeZone(zone, async () => {
+    await new Promise((r) => setTimeout(r, 1));
+    return localTime("2026-12-10T12:00:00Z");
+  });
+  assert.deepEqual(await Promise.all([at("Asia/Tokyo"), at("America/New_York")]), ["2026-12-10 21:00", "2026-12-10 07:00"]);
+});
+
+test("pickTimeZone skips missing and invalid names", () => {
+  assert.equal(pickTimeZone(undefined, "", "Warsaw", "Asia/Tokyo"), "Asia/Tokyo");
+  assert.equal(pickTimeZone(undefined), "UTC");
 });

@@ -1,7 +1,7 @@
 // MCP tool definitions, shared by the local (stdio) and remote (Cloudflare) servers.
-// Runtime-agnostic: no Node or Workers APIs, and zod is passed in by the caller.
+// Runs on Node and on Workers; zod is passed in by the caller.
 
-import { resolveRange, today, addDays, localMidnightIso, localTime, getTimeZone } from "./dates.js";
+import { resolveRange, today, addDays, localMidnightIso, localTime, withTimeZone } from "./dates.js";
 import { assessReadiness, MIN_BASELINE_DAYS } from "./readiness.js";
 import { clean, payload, formatSleep, formatRollup, formatWorkout, parseTcxRoute, dailyDate, num, round } from "./format.js";
 
@@ -12,13 +12,13 @@ const fail = (e) => ({ isError: true, content: [{ type: "text", text: e?.message
  * @param server   McpServer instance (anything with registerTool(name, config, handler))
  * @param opts.client         createClient(...) result
  * @param opts.z              zod
+ * @param opts.timeZone       IANA time zone of the person asking
  * @param opts.connectionInfo async () => extra fields for health_connection_status
  */
-export function registerTools(server, { client, z, connectionInfo = async () => ({}) }) {
-  const TIME_ZONE = getTimeZone();
+export function registerTools(server, { client, z, timeZone, connectionInfo = async () => ({}) }) {
   const range = {
     start_date: z.string().optional().describe("First day, YYYY-MM-DD (inclusive). Default: 6 days before end_date."),
-    end_date: z.string().optional().describe(`Last day, YYYY-MM-DD (inclusive). Default: today (${TIME_ZONE}).`),
+    end_date: z.string().optional().describe(`Last day, YYYY-MM-DD (inclusive). Default: today (${timeZone}).`),
   };
 
   function tool(name, description, shape, handler) {
@@ -27,7 +27,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
       { description, inputSchema: z.object(shape), annotations: { readOnlyHint: true, openWorldHint: false } },
       async (args) => {
         try {
-          return ok(await handler(args ?? {}));
+          return ok(await withTimeZone(timeZone, () => handler(args ?? {})));
         } catch (e) {
           return fail(e);
         }
@@ -236,7 +236,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
   tool(
     "health_daily_overview",
     "One-call recovery snapshot for a day: last night's sleep (duration, stages, efficiency), HRV, resting HR, SpO2, breathing rate, steps and Active Zone Minutes, plus a 7-day baseline for HRV and resting HR. Best first call for 'how did I sleep / am I recovered / should I train hard today'.",
-    { date: z.string().optional().describe(`Day to summarise, YYYY-MM-DD. Default: today (${TIME_ZONE}).`) },
+    { date: z.string().optional().describe(`Day to summarise, YYYY-MM-DD. Default: today (${timeZone}).`) },
     async ({ date }) => {
       const [d] = resolveRange(date, date, { defaultDays: 1 });
       const base = addDays(d, -7);
@@ -272,7 +272,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
   tool(
     "health_readiness",
     "Training readiness for a day: compares today's HRV and resting heart rate with your own 28-day baseline and last night's sleep with your usual, then gives a verdict (hard_ok, easy, rest, or unknown when data is missing) with plain-language reasons. Use for 'should I train hard today / am I recovered'. Rule-based on your personal baselines, not medical advice; needs about a week of data to work.",
-    { date: z.string().optional().describe(`Day to assess, YYYY-MM-DD. Default: today (${TIME_ZONE}).`) },
+    { date: z.string().optional().describe(`Day to assess, YYYY-MM-DD. Default: today (${timeZone}).`) },
     async ({ date }) => {
       const [d] = resolveRange(date, date, { defaultDays: 1 });
       const r = await settle([
@@ -561,7 +561,7 @@ export function registerTools(server, { client, z, connectionInfo = async () => 
         connected: identity.status === "fulfilled",
         ...(identity.status === "rejected" ? { error: identity.reason?.message } : {}),
         today: today(),
-        time_zone: TIME_ZONE,
+        time_zone: timeZone,
         ...(await connectionInfo()),
       };
     },

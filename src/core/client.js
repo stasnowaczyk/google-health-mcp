@@ -38,6 +38,9 @@ export function createClient({ getAccessToken, reauthHint }) {
     if (reason === "ACCOUNT_NOT_LINKED" || /not linked/i.test(err.message || "")) {
       return "This Google account is not linked to Google Health. Open the Fitbit / Google Health app on your phone and sign in with the same Google account.";
     }
+    if (reason === "SERVICE_DISABLED") {
+      return "The Google Health API is not enabled in your Google Cloud project. Open https://console.cloud.google.com/apis/library/health.googleapis.com, pick the project your Client ID belongs to, click Enable, wait a few minutes and ask again.";
+    }
     if (reason === "MISSING_OAUTH_SCOPE" || reason === "ACCESS_TOKEN_SCOPE_INSUFFICIENT" || status === 403) {
       return `Missing permission (${reason || status}). ${reauthHint} and tick every permission on the Google consent screen.`;
     }

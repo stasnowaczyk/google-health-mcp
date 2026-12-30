@@ -76,6 +76,13 @@ test("refreshes once even after using all transient retries", async (t) => {
   assert.deepEqual(delays, [500, 1000, 2000]);
 });
 
+test("a disabled Google Health API is not reported as a missing permission", async (t) => {
+  const error = { status: "PERMISSION_DENIED", message: "disabled", details: [{ reason: "SERVICE_DISABLED" }] };
+  t.mock.method(globalThis, "fetch", async () => Response.json({ error }, { status: 403 }));
+  const client = createClient({ getAccessToken: async () => "test-token", reauthHint: "Sign in again" });
+  await assert.rejects(client.getIdentity(), /not enabled in your Google Cloud project/);
+});
+
 test("does not refresh a second time after another 401", async (t) => {
   const { client, refreshes, delays } = retryClient(t, [401, 503, 401]);
   await assert.rejects(client.getIdentity(), (err) => err instanceof AuthError && /Sign in again/.test(err.message));
