@@ -20,9 +20,18 @@ Gives Claude read-only access to your **Google Health** data: Fitbit, Pixel Watc
 
 Works in Claude on iOS, Android, web and desktop. You need a Google account that is signed in to the Fitbit / Google Health phone app, plus free GitHub and Cloudflare accounts. No terminal. Only using Claude Desktop on a Mac? The [local version](#local-version-claude-desktop-on-a-mac) skips GitHub and Cloudflare.
 
-**1. Create your Google key.** Open Google's [personal app page](https://console.cloud.google.com/auth/overview/personal) with the same Google account. Choose **Web application**, add the redirect URI `http://localhost:8765/oauth/callback`, and click *Continue*. Keep the **Client ID** and **Client secret** (or download the JSON).
+**1. Create your Google key.** Open Google's [personal app page](https://console.cloud.google.com/auth/overview/personal) with the same Google account. Fill it in like this and click *Continue*:
+   - **Select project:** keep *Create a new project*
+   - **Application type:** *Web application*
+   - **Name:** keep the suggested one, only you see it
+   - **Authorised JavaScript origins:** leave empty
+   - **Authorised redirect URIs:** add `http://localhost:8765/oauth/callback`
+   - **Use this client for an AI-powered agent:** tick it, Google asks for this for MCP servers
+   - **Google API services user data policy:** read it and tick to agree
 
-**2. Turn on the Google Health API.** Open the [API page](https://console.cloud.google.com/apis/library/health.googleapis.com), check that the project from step 1 is selected at the top, and click **Enable**.
+   Keep the **Client ID** and **Client secret** (or download the JSON).
+
+**2. Turn on the Google Health API.** Open the [API page](https://console.cloud.google.com/apis/library/health.googleapis.com), check that the project from step 1 (`personal-mode-app`) is selected at the top, and click **Enable**.
 
 **3. Deploy your server.** Click the button, sign in, and paste the Client ID and Client secret when asked.
 
@@ -44,7 +53,7 @@ A personal app only lets in the Google account that created it. For more people,
 1. [Create a project](https://console.cloud.google.com/projectcreate), then open the [consent screen](https://console.cloud.google.com/auth/overview) → *Get started*. App name `Health MCP for Google Health` (Google rejects names that start with its product names), audience **External**.
 2. On [Branding](https://console.cloud.google.com/auth/branding), set the homepage to this repository and the privacy policy to [`PRIVACY.md`](PRIVACY.md). Do not upload a logo: it forces a review.
 3. On [Audience](https://console.cloud.google.com/auth/audience), click **Publish app**. Otherwise Google signs everyone out every 7 days. Ignore "Your app requires verification": up to 100 people can use it without.
-4. [Create a client](https://console.cloud.google.com/auth/clients/create) of type **Web application** with the redirect URI from step 1, then continue with step 2.
+4. [Create a client](https://console.cloud.google.com/auth/clients/create) of type **Web application** with the redirect URI and AI-powered agent box from step 1, then continue with step 2.
 
 When signing in, Google shows "Google hasn't verified this app". Click *Advanced → Go to …*. To choose who can sign in, add the secret `ALLOWED_EMAILS` (comma-separated) to your Worker under *Settings → Variables and Secrets*.
 

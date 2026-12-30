@@ -21,9 +21,18 @@ Sen jest przypisany do dnia, w którym się obudziłeś. Dane pojawiają się po
 
 Działa w Claude na iOS, Androidzie, w przeglądarce i na komputerze. Potrzebujesz konta Google, którym logujesz się w aplikacji Fitbit / Google Health na telefonie, oraz darmowych kont GitHub i Cloudflare. Bez terminala. Używasz tylko Claude Desktop na Macu? [Wersja lokalna](#wersja-lokalna-claude-desktop-na-macu) nie wymaga GitHuba ani Cloudflare.
 
-**1. Utwórz klucz Google.** Otwórz stronę [aplikacji osobistej](https://console.cloud.google.com/auth/overview/personal), zalogowany tym samym kontem Google. Wybierz **Aplikacja internetowa**, dodaj URI przekierowania `http://localhost:8765/oauth/callback` i kliknij *Dalej*. Zachowaj **Client ID** i **Client secret** (albo pobierz plik JSON).
+**1. Utwórz klucz Google.** Otwórz stronę [aplikacji osobistej](https://console.cloud.google.com/auth/overview/personal), zalogowany tym samym kontem Google. Wypełnij ją tak (w nawiasach nazwy po angielsku) i kliknij *Dalej* (*Continue*):
+   - **Projekt** (*Select project*): zostaw tworzenie nowego projektu
+   - **Typ aplikacji** (*Application type*): aplikacja internetowa (*Web application*)
+   - **Nazwa** (*Name*): zostaw proponowaną, widzisz ją tylko Ty
+   - **Źródła JavaScript** (*Authorised JavaScript origins*): zostaw puste
+   - **URI przekierowania** (*Authorised redirect URIs*): dodaj `http://localhost:8765/oauth/callback`
+   - **Klient dla agenta AI** (*Use this client for an AI-powered agent*): zaznacz, Google wymaga tego dla serwerów MCP
+   - **Zasady dotyczące danych użytkowników** (*Google API services user data policy*): przeczytaj i zaznacz zgodę
 
-**2. Włącz Google Health API.** Otwórz [stronę API](https://console.cloud.google.com/apis/library/health.googleapis.com), sprawdź u góry, czy wybrany jest projekt z kroku 1, i kliknij **Włącz**.
+   Zachowaj **Client ID** i **Client secret** (albo pobierz plik JSON).
+
+**2. Włącz Google Health API.** Otwórz [stronę API](https://console.cloud.google.com/apis/library/health.googleapis.com), sprawdź u góry, czy wybrany jest projekt z kroku 1 (`personal-mode-app`), i kliknij **Włącz**.
 
 **3. Uruchom swój serwer.** Kliknij przycisk, zaloguj się i wklej Client ID oraz Client secret, gdy Cloudflare o nie zapyta.
 
