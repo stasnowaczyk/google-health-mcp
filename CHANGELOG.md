@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/stasnowaczyk/google-health-mcp/compare/v1.5.0...v1.5.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **auth:** refresh expired access tokens after transient API failures ([#18](https://github.com/stasnowaczyk/google-health-mcp/issues/18)) ([52a103f](https://github.com/stasnowaczyk/google-health-mcp/commit/52a103fc8d722d97b88a1e4d0d0d5f7f50825544))
+
 ## [1.5.0](https://github.com/stasnowaczyk/google-health-mcp/compare/v1.4.0...v1.5.0) (2026-12-23)
 
 
