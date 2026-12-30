@@ -435,7 +435,7 @@ export function registerTools(server, { client, z, timeZone, connectionInfo = as
       if (!withGps.length) return { range: [s, e], route: null, note: "No workouts with GPS in this range." };
       const pick = start_time ? withGps.find(({ w }) => w.start?.startsWith(start_time.trim())) : withGps[withGps.length - 1];
       if (!pick) return { range: [s, e], route: null, gps_workouts: withGps.map(({ w }) => ({ start: w.start, type: w.type })), note: "No GPS workout starts at that time. Pick one of gps_workouts." };
-      const xml = await client.exportTcx(pick.p.name);
+      const xml = await client.exportTcx(pick.p.dataPointName);
       return { workout: { start: pick.w.start, type: pick.w.type, name: pick.w.name, active_min: pick.w.active_min }, route: parseTcxRoute(xml, max_points) };
     },
   );

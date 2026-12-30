@@ -1,9 +1,14 @@
 // Google Health API client: auth headers, retries, pagination and chunking.
 // Runtime-agnostic (Node and Cloudflare Workers): the caller supplies the token.
 
-import { addDays, daysBetween, toCivilDate } from "./dates.js";
+import { addDays, daysBetween, localMidnightIso, localTime, toCivilDate } from "./dates.js";
 
-export const API_BASE = "https://health.googleapis.com/v4/users/me";
+const API_HOST = "https://health.googleapis.com";
+
+// Data types that differ from the usual "reconcile on v4"
+// (see developers.google.com/health/data-types).
+const LIST_ONLY = ["electrocardiogram", "irregular-rhythm-notification"];
+const BETA = ["mindfulness-session"];
 
 export const SCOPES = [
   "https://www.googleapis.com/auth/googlehealth.sleep.readonly",
@@ -47,8 +52,8 @@ export function createClient({ getAccessToken, reauthHint }) {
     return `Google Health API ${status}${reason ? ` ${reason}` : ""}: ${err.message || "unknown error"}`;
   }
 
-  async function request(path, { method = "GET", query, body, text = false } = {}) {
-    const url = new URL(API_BASE + path);
+  async function request(path, { method = "GET", query, body, text = false, version = "v4" } = {}) {
+    const url = new URL(`${API_HOST}/${version}/users/me${path}`);
     for (const [k, v] of Object.entries(query || {})) if (v !== undefined && v !== "") url.searchParams.set(k, v);
 
     // Refreshing a rejected token has its own one-retry budget, independent of
@@ -89,6 +94,8 @@ export function createClient({ getAccessToken, reauthHint }) {
 
   // Filter field per record kind (see developers.google.com/health/filters).
   function filterFor(type, kind, start, endExclusive) {
+    // ECG accepts nothing but a lower bound on its start; listPoints cuts off the end.
+    if (type === "electrocardiogram") return `electrocardiogram.interval.start_time >= "${localMidnightIso(start)}"`;
     const t = snake(type);
     const field = {
       daily: `${t}.date`,
@@ -101,17 +108,19 @@ export function createClient({ getAccessToken, reauthHint }) {
   }
 
   /**
-   * De-duplicated data points (reconcile) for civil dates [start, end] inclusive, newest first.
+   * Data points, de-duplicated where the API can (reconcile), for civil dates [start, end] inclusive, newest first.
    * Stops at maxPages or once it has maxItems; `truncated` on the result says whether more were left.
    */
   async function listPoints(type, kind, start, end, { maxPages = 20, maxItems = Infinity, pageSize } = {}) {
     const out = [];
     let pageToken;
     for (let i = 0; i < maxPages; i++) {
-      const data = await request(`/dataTypes/${type}/dataPoints:reconcile`, {
+      const data = await request(`/dataTypes/${type}/dataPoints${LIST_ONLY.includes(type) ? "" : ":reconcile"}`, {
+        version: BETA.includes(type) ? "v4beta" : "v4",
         query: { filter: filterFor(type, kind, start, addDays(end, 1)), pageToken, pageSize },
       });
-      out.push(...(data.dataPoints || []));
+      const points = data.dataPoints || [];
+      out.push(...(type === "electrocardiogram" ? points.filter((p) => localTime(p.electrocardiogram.interval.startTime).slice(0, 10) <= end) : points));
       pageToken = data.nextPageToken;
       if (!pageToken || out.length >= maxItems) break;
     }
