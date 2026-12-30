@@ -38,7 +38,7 @@ export function signIn(creds, { doneMessage, open = openInBrowser }) {
         const error = url.searchParams.get("error") || (!code || url.searchParams.get("state") !== state ? "invalid response" : null);
         if (error) throw new Error(`Sign-in aborted: ${error}`);
         const tokens = await exchangeCode({ ...creds, code });
-        res.writeHead(200, { "Content-Type": "text/html" }).end(page("✅ Google Health connected", doneMessage), () => finish(resolve, tokens));
+        res.writeHead(200, { "Content-Type": "text/html" }).end(page("✅ Signed in to Google", doneMessage), () => finish(resolve, tokens));
       } catch (e) {
         res.writeHead(400, { "Content-Type": "text/html" }).end(page("Could not connect", `${e.message}. Close this tab and try again.`), () => finish(reject, e));
       }

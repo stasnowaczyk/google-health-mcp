@@ -127,12 +127,11 @@ async function setup() {
     say(c.g("✓ Signed in. Tokens stored securely in the macOS Keychain."));
     if (missing.length) say(c.r("! Not every permission was granted: ") + missing.map((s) => s.split(".").slice(-2).join(".")).join(", ") + c.d(" (some data will be unavailable)"));
 
-    try {
-      await getIdentity();
-      say(c.g("✓ Google Health connection works."));
-    } catch (e) {
-      say(c.r("! ") + e.message);
-    }
+    // Signing in can succeed while the health data stays out of reach (another Google account, API not enabled).
+    await getIdentity().catch((e) => {
+      throw new Error(`Setup is not finished. ${e.message}\nThen run setup again.`);
+    });
+    say(c.g("✓ Google Health connection works."));
 
     registerInClaude();
     say(c.g("✓ Added \"google-health\" to Claude Desktop") + c.d(" (previous config backed up to claude_desktop_config.json.bak)"));
