@@ -1,5 +1,7 @@
 // Shared constants for the local Google Health MCP server.
 
+import { pickTimeZone } from "../core/dates.js";
+
 export const APP_NAME = "google-health-mcp";
 
 export const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -18,7 +20,7 @@ export const KEYCHAIN_SERVICE = "google-health-mcp";
 export const KEYCHAIN_ACCOUNT = "google-health";
 
 // Time zone used for "today" and for displaying times.
-export const TIME_ZONE = process.env.GOOGLE_HEALTH_MCP_TZ || Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Warsaw";
+export const TIME_ZONE = pickTimeZone(process.env.GOOGLE_HEALTH_MCP_TZ, Intl.DateTimeFormat().resolvedOptions().timeZone);
 
 export const CLAUDE_CONFIG_PATH = `${process.env.HOME}/Library/Application Support/Claude/claude_desktop_config.json`;
 export const CLAUDE_SERVER_KEY = "google-health";

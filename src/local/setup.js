@@ -6,18 +6,16 @@
 //   ./health status   check the connection
 //   ./health logout   revoke access and delete stored tokens
 
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline/promises";
-import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { REVOKE_URL, SCOPES, CLAUDE_CONFIG_PATH, CLAUDE_SERVER_KEY } from "./config.js";
-import { waitForCode, authUrl } from "./oauth.js";
+import { openInBrowser, signIn } from "./oauth.js";
 import { loadSecrets, saveSecrets, deleteSecrets } from "./keychain.js";
 import { createClient } from "../core/client.js";
-import { exchangeCode, getAccessToken, REAUTH_HINT } from "./auth.js";
+import { getAccessToken, REAUTH_HINT } from "./auth.js";
 const { getIdentity } = createClient({ getAccessToken, reauthHint: REAUTH_HINT });
 
 const SERVER_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), "server.js");
@@ -100,24 +98,28 @@ async function logout() {
 }
 
 async function setup() {
-  say(c.b("\nGoogle Health MCP — one-time setup\n"));
+  if (process.platform !== "darwin") {
+    throw new Error("Local setup needs macOS (it uses the Keychain). On Windows, Linux or a phone, use the remote version: https://github.com/stasnowaczyk/google-health-mcp#readme");
+  }
+  say(c.b("\nGoogle Health MCP: one-time setup\n"));
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   try {
     const existing = await loadSecrets();
     const fileArg = process.argv.slice(2).find((a) => a.endsWith(".json"));
-    const creds = (fileArg && readCredentialsFile(fileArg)) || (await askCredentials(rl, existing));
-
-    const state = crypto.randomBytes(16).toString("hex");
-    const url = authUrl(creds.clientId, state);
-    const codePromise = waitForCode(state);
-    say("\nOpening your browser. Sign in with the Google account you use for Fitbit and tick " + c.b("every") + " permission.");
-    say("If you see \"Google hasn't verified this app\", click " + c.b("Advanced → Go to … (unsafe)") + ": it is your own app.\n");
-    say(c.d(`If the browser did not open, go to:\n${url}\n`));
-    execFile("open", [url]);
+    const fromFile = fileArg && readCredentialsFile(fileArg);
+    if (fileArg && !fromFile) say(c.r(`! No Client ID and Client Secret found in ${fileArg}.`));
+    const creds = fromFile || (await askCredentials(rl, existing));
     rl.close();
 
-    const code = await codePromise;
-    const tokens = await exchangeCode({ ...creds, code });
+    say("\nOpening your browser. Sign in with the Google account you use for Fitbit and tick " + c.b("every") + " permission.");
+    say("If you see \"Google hasn't verified this app\", click " + c.b("Advanced → Go to … (unsafe)") + ": it is your own app.\n");
+    const tokens = await signIn(creds, {
+      doneMessage: "You can close this tab and go back to Terminal.",
+      open: (url) => {
+        say(c.d(`If the browser did not open, go to:\n${url}\n`));
+        openInBrowser(url);
+      },
+    });
     const granted = tokens.scope?.split(" ") || [];
     const missing = SCOPES.filter((s) => !granted.includes(s));
 
@@ -125,12 +127,11 @@ async function setup() {
     say(c.g("✓ Signed in. Tokens stored securely in the macOS Keychain."));
     if (missing.length) say(c.r("! Not every permission was granted: ") + missing.map((s) => s.split(".").slice(-2).join(".")).join(", ") + c.d(" (some data will be unavailable)"));
 
-    try {
-      await getIdentity();
-      say(c.g("✓ Google Health connection works."));
-    } catch (e) {
-      say(c.r("! ") + e.message);
-    }
+    // Signing in can succeed while the health data stays out of reach (another Google account, API not enabled).
+    await getIdentity().catch((e) => {
+      throw new Error(`Setup is not finished. ${e.message}\nThen run setup again.`);
+    });
+    say(c.g("✓ Google Health connection works."));
 
     registerInClaude();
     say(c.g("✓ Added \"google-health\" to Claude Desktop") + c.d(" (previous config backed up to claude_desktop_config.json.bak)"));

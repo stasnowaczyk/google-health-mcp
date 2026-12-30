@@ -1,14 +1,24 @@
 // Civil-date helpers (YYYY-MM-DD strings, no time zone surprises).
 
-let TIME_ZONE = "Europe/Warsaw";
-/** Time zone used for "today" and for displaying local times (IANA name). */
-export function setTimeZone(tz) {
-  if (tz) {
-    new Intl.DateTimeFormat("en-US", { timeZone: tz }); // throws on an invalid zone
-    TIME_ZONE = tz;
-  }
+import { AsyncLocalStorage } from "node:async_hooks"; // Node and Workers (nodejs_compat)
+
+// Scoped per call, not global: one Worker can serve people in different time zones at once.
+const zone = new AsyncLocalStorage();
+/** Runs fn with the IANA time zone used for "today" and for displaying local times. */
+export const withTimeZone = (tz, fn) => zone.run(tz, fn);
+const timeZone = () => zone.getStore() ?? "UTC";
+
+/** The first valid IANA time zone among the candidates, or UTC. */
+export function pickTimeZone(...candidates) {
+  const valid = (tz) => {
+    try {
+      return Boolean(tz && new Intl.DateTimeFormat("en-US", { timeZone: tz }));
+    } catch {
+      return false;
+    }
+  };
+  return candidates.find(valid) ?? "UTC";
 }
-export const getTimeZone = () => TIME_ZONE;
 
 const DAY = 86_400_000;
 const parse = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
@@ -18,7 +28,7 @@ export const addDays = (d, n) => fmt(parse(d) + n * DAY);
 export const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / DAY);
 
 export function today() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(new Date());
+  return new Intl.DateTimeFormat("en-CA", { timeZone: timeZone() }).format(new Date());
 }
 
 export const toCivilDate = (d) => ({ date: { year: +d.slice(0, 4), month: +d.slice(5, 7), day: +d.slice(8, 10) } });
@@ -34,12 +44,12 @@ export function civilToString(c) {
   return `${ds} ${String(t.hours ?? 0).padStart(2, "0")}:${String(t.minutes ?? 0).padStart(2, "0")}`;
 }
 
-/** RFC 3339 instant -> local "YYYY-MM-DD HH:MM" in TIME_ZONE */
+/** RFC 3339 instant -> local "YYYY-MM-DD HH:MM" in the current time zone */
 export function localTime(iso) {
   if (!iso) return undefined;
   const p = Object.fromEntries(
     new Intl.DateTimeFormat("en-GB", {
-      timeZone: TIME_ZONE,
+      timeZone: timeZone(),
       year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
     }).formatToParts(new Date(iso)).map((x) => [x.type, x.value]),
   );
@@ -65,7 +75,7 @@ export function resolveRange(start, end, { defaultDays = 7, maxDays = 366 } = {}
 /** Local midnight of a civil date as an RFC 3339 instant (with the zone's offset). */
 export function localMidnightIso(d) {
   const midnightAt = (instant) => {
-    const tzName = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, timeZoneName: "longOffset" })
+    const tzName = new Intl.DateTimeFormat("en-US", { timeZone: timeZone(), timeZoneName: "longOffset" })
       .formatToParts(instant).find((p) => p.type === "timeZoneName").value; // e.g. "GMT+01:00"
     return `${d}T00:00:00${tzName === "GMT" ? "+00:00" : tzName.replace("GMT", "")}`;
   };

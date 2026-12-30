@@ -24,6 +24,7 @@ async function fakeGoogle(url, init) {
   if (hostname === "oauth2.googleapis.com") {
     const form = new URLSearchParams(await request.text());
     google.tokenRequests.push(Object.fromEntries(form));
+    if (form.get("grant_type") === "refresh_token" && google.refresh.error) return json(google.refresh, 401);
     return json({ access_token: "fake-access", refresh_token: "fake-refresh", expires_in: 3600, scope: SCOPES.join(" "), ...google.token });
   }
   if (hostname === "openidconnect.googleapis.com") return json({ sub: "user-1", email: google.email });
@@ -58,7 +59,7 @@ after(async () => {
 });
 
 beforeEach(() => {
-  google = { email: "me@example.com", token: {}, calls: [], tokenRequests: [] };
+  google = { email: "me@example.com", token: {}, refresh: {}, calls: [], tokenRequests: [] };
 });
 
 const request = (path, init = {}) => server.fetch(path, { redirect: "manual", ...init });
@@ -103,7 +104,29 @@ async function consent() {
 }
 
 const callback = ({ google: url, cookie }, params = { code: "google-code" }) =>
-  request(`/callback?${new URLSearchParams({ state: url.searchParams.get("state"), ...params })}`, { headers: { Cookie: cookie } });
+  request(`/callback?${new URLSearchParams({ state: url.searchParams.get("state"), ...params })}`, { headers: { Cookie: cookie }, cf: { timezone: "America/Chicago" } });
+
+/** Signs in all the way and returns the client's access token. */
+async function connect() {
+  const signIn = await consent();
+  const back = new URL((await callback(signIn)).headers.get("location"));
+  const res = await request("/token", {
+    method: "POST",
+    body: new URLSearchParams({
+      grant_type: "authorization_code",
+      code: back.searchParams.get("code"),
+      client_id: signIn.client_id,
+      redirect_uri: CLIENT_CALLBACK,
+      code_verifier: signIn.verifier,
+      resource: `${origin}/mcp`,
+    }),
+  });
+  assert.equal(res.status, 200);
+  return (await res.json()).access_token;
+}
+
+const callTool = async (token, name) => (await mcp(token, "tools/call", { name, arguments: {} })).result;
+const connectionStatus = async (token) => JSON.parse((await callTool(token, "health_connection_status")).content[0].text);
 
 async function mcp(token, method, params) {
   const res = await request("/mcp", {
@@ -117,13 +140,15 @@ async function mcp(token, method, params) {
   return { status: res.status, ...JSON.parse(data) };
 }
 
-test("the home page shows the connector URL", async () => {
+test("the home page shows the two addresses setup needs", async () => {
   const res = await request("/");
   assert.equal(res.status, 200);
-  assert.ok((await res.text()).includes(`${origin}/mcp`));
+  const html = await res.text();
+  assert.ok(html.includes(`${origin}/callback<`));
+  assert.ok(html.includes(`${origin}/mcp<`));
 });
 
-test("signing in gives the client a token that works on /mcp", async () => {
+test("the callback exchanges Google's code and returns to the client", async () => {
   const signIn = await consent();
   assert.equal(signIn.google.origin, "https://accounts.google.com");
   assert.equal(signIn.google.searchParams.get("redirect_uri"), `${origin}/callback`);
@@ -134,34 +159,66 @@ test("signing in gives the client a token that works on /mcp", async () => {
   assert.equal(back.origin + back.pathname, CLIENT_CALLBACK);
   assert.equal(back.searchParams.get("state"), "client-state");
   assert.equal(google.tokenRequests[0].code, "google-code");
+});
 
-  const tokenRes = await request("/token", {
-    method: "POST",
-    body: new URLSearchParams({
-      grant_type: "authorization_code",
-      code: back.searchParams.get("code"),
-      client_id: signIn.client_id,
-      redirect_uri: CLIENT_CALLBACK,
-      code_verifier: signIn.verifier,
-      resource: `${origin}/mcp`,
-    }),
-  });
-  assert.equal(tokenRes.status, 200);
-  const { access_token } = await tokenRes.json();
-
-  const init = await mcp(access_token, "initialize", {
+test("signing in gives the client a token that works on /mcp", async () => {
+  const token = await connect();
+  const init = await mcp(token, "initialize", {
     protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" },
   });
   assert.equal(init.result.serverInfo.name, "google-health");
 
-  const { result: { tools } } = await mcp(access_token, "tools/list", {});
+  const { result: { tools } } = await mcp(token, "tools/list", {});
   assert.ok(tools.some((t) => t.name === "health_sleep"));
 
   // A tool call has to refresh the Google token and reach the health API.
-  const call = await mcp(access_token, "tools/call", { name: "health_sleep", arguments: {} });
-  assert.ok(!call.result.isError, JSON.stringify(call.result));
+  const call = await callTool(token, "health_sleep");
+  assert.ok(!call.isError, JSON.stringify(call));
   assert.equal(google.tokenRequests.at(-1).refresh_token, "fake-refresh");
   assert.ok(google.calls.some((host) => host === "health.googleapis.com"));
+});
+
+test("signing in again replaces the cached Google token", async () => {
+  await callTool(await connect(), "health_sleep");
+  google.token = { refresh_token: "newer-refresh" };
+  await callTool(await connect(), "health_sleep");
+  assert.equal(google.tokenRequests.at(-1).refresh_token, "newer-refresh");
+});
+
+test("only a revoked grant is reported as expired access", async () => {
+  const failWith = async (error) => {
+    google.token = { refresh_token: `refresh-${error}` };
+    const token = await connect();
+    google.refresh = { error };
+    const { content: [{ text }] } = await callTool(token, "health_sleep");
+    google.refresh = {};
+    return text;
+  };
+  assert.match(await failWith("invalid_grant"), /expired or was revoked/);
+  assert.match(await failWith("invalid_client"), /invalid_client/);
+});
+
+test("times follow the browser that signed in", async () => {
+  const status = await connectionStatus(await connect());
+  assert.equal(status.time_zone, "America/Chicago");
+});
+
+test("missing Google permissions show up in the connection status", async () => {
+  google.token = { scope: SCOPES.slice(1).join(" ") };
+  const status = await connectionStatus(await connect());
+  assert.deepEqual(status.missing_permissions, [SCOPES[0]]);
+  assert.match(status.fix, /tick every permission/);
+
+  google.token = { scope: "openid email" };
+  const none = await callback(await consent());
+  assert.equal(none.status, 400);
+  assert.match(await none.text(), /tick every box/);
+});
+
+test("an unknown client gets an explanation instead of a server error", async () => {
+  const res = await request(`/authorize?${new URLSearchParams({ response_type: "code", client_id: "gone", redirect_uri: CLIENT_CALLBACK })}`);
+  assert.equal(res.status, 400);
+  assert.match(await res.text(), /add it again/);
 });
 
 test("an approved client skips the consent page next time", async () => {

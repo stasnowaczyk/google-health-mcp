@@ -51,7 +51,7 @@ export function formatSleep(point, { timeline = false } = {}) {
     asleep_h: typeof asleep === "number" ? round(asleep / 60, 2) : undefined,
     in_bed_min: inBed,
     awake_min: num(sum.minutesAwake),
-    efficiency_pct: inBed ? round((asleep / inBed) * 100, 0) : undefined,
+    efficiency_pct: inBed && asleep !== undefined ? round((asleep / inBed) * 100, 0) : undefined,
     fall_asleep_min: num(sum.minutesToFallAsleep),
     stages_min: Object.fromEntries(Object.entries(stages).map(([k, v]) => [k, v.minutes])),
     stages_pct: asleep
