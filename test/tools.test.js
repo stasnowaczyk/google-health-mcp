@@ -74,3 +74,15 @@ test("health_raw_data says so when it did not read everything", async () => {
   assert.equal(r.total, undefined);
   assert.match(r.note, /shorter date range/);
 });
+
+test("health_workout_route exports the workout by its data point name", async () => {
+  const run = {
+    dataPointName: "users/me/dataTypes/exercise/dataPoints/42",
+    exercise: { interval: { startTime: "2026-12-06T09:00:00Z" }, exerciseType: "RUNNING", exerciseMetadata: { hasGps: true } },
+  };
+  const exported = [];
+  const client = { listPoints: async () => [run], exportTcx: async (name) => { exported.push(name); return "<Track></Track>"; } };
+  const r = await call(client, "health_workout_route", { end_date: "2026-12-10" });
+  assert.deepEqual(exported, [run.dataPointName]);
+  assert.equal(r.workout.type, "RUNNING");
+});
