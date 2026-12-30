@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.2](https://github.com/stasnowaczyk/google-health-mcp/compare/v1.5.1...v1.5.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* first-run sign-in, time zone and permission problems ([#22](https://github.com/stasnowaczyk/google-health-mcp/issues/22)) ([745e211](https://github.com/stasnowaczyk/google-health-mcp/commit/745e21108beb1230045d8d9527c13e915f8371e4))
+* make ECG, irregular rhythm, mindfulness and GPS route tools work ([#23](https://github.com/stasnowaczyk/google-health-mcp/issues/23)) ([56517a5](https://github.com/stasnowaczyk/google-health-mcp/commit/56517a5f4930b6f54e0899dcf7111c6f5a83447e))
+
 ## [1.5.1](https://github.com/stasnowaczyk/google-health-mcp/compare/v1.5.0...v1.5.1) (2026-12-30)
 
 
