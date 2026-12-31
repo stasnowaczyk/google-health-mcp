@@ -37,9 +37,11 @@ Works in Claude on iOS, Android, web and desktop. You need a Google account that
 
 **2. Turn on the Google Health API.** Open the [API page](https://console.cloud.google.com/apis/library/health.googleapis.com), check that the project from step 1 (`personal-mode-app`) is selected at the top, and click **Enable**.
 
-**3. Deploy your server.** Click the button, sign in, and paste the Client ID and Client secret when asked.
+**3. Deploy your server.** Click the button, sign in, choose your GitHub account and paste the Client ID and Client secret.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/stasnowaczyk/google-health-mcp)
+
+   > **No GitHub account in the list?** Choose *New GitHub connection* and approve it on GitHub. If you land on a *Select a repository* page, leave it, come back here and click the button again.
 
 **4. Open your new server's address** (`https://….workers.dev`). It shows two addresses to copy:
    - the redirect URI: add it to your [Google client](https://console.cloud.google.com/auth/clients) and click **Save**,
@@ -122,7 +124,7 @@ To see your version, ask Claude to check your Google Health connection. If your 
 | "old Fitbit account" | Sign out of the Fitbit / Google Health phone app and sign in again with *Continue with Google*. |
 | "Missing permission" | Disconnect the connector in Claude, connect again and tick every box. |
 | "access expired or was revoked" | Reconnect the connector (local: run `setup` again). If it happens every 7 days, your Google app is still in *Testing*: publish it. |
-| `client_user_mismatch` | A personal Google app only works for the account that created it. |
+| `client_user_mismatch` | A personal Google app only works for the account that created it. Connect again and pick that account. |
 | Deploy fails: no `workers.dev` subdomain | New Cloudflare accounts have none. In the dashboard, deploy *Workers & Pages → Create → Hello World* once, delete it and try again. |
 | Today's data is missing | Sync your device in the phone app. |
 | Times are off | Your time zone is detected when you connect. Reconnect, or add the secret `TIME_ZONE` with an [IANA name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). |

@@ -18,7 +18,7 @@ export function googleAuthorizeUrl(env, { redirectUri, state }) {
     response_type: "code",
     scope: GOOGLE_SCOPES.join(" "),
     access_type: "offline",
-    prompt: "consent", // always return a refresh token
+    prompt: "select_account consent", // choose the account; always return a refresh token
     include_granted_scopes: "true",
     state,
   });

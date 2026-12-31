@@ -21,6 +21,6 @@ body:
     id: what
     attributes:
       label: What happened
-      description: Which tool or question, what you expected, what you got. Paste the error message if there is one.
+      description: Which setup step, tool or question, what you expected, what you got. Paste the error message if there is one.
     validations:
       required: true

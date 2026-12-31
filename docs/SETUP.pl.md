@@ -38,9 +38,11 @@ Działa w Claude na iOS, Androidzie, w przeglądarce i na komputerze. Potrzebuje
 
 **2. Włącz Google Health API.** Otwórz [stronę API](https://console.cloud.google.com/apis/library/health.googleapis.com), sprawdź u góry, czy wybrany jest projekt z kroku 1 (`personal-mode-app`), i kliknij **Włącz**.
 
-**3. Uruchom swój serwer.** Kliknij przycisk, zaloguj się i wklej Client ID oraz Client secret, gdy Cloudflare o nie zapyta.
+**3. Uruchom swój serwer.** Kliknij przycisk, zaloguj się, wybierz swoje konto GitHub i wklej Client ID oraz Client secret.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/stasnowaczyk/google-health-mcp)
+
+   > **Nie ma Twojego konta GitHub na liście?** Wybierz *New GitHub connection* i zatwierdź na GitHubie. Jeśli trafisz na stronę *Select a repository*, zostaw ją, wróć tutaj i kliknij przycisk jeszcze raz.
 
 **4. Otwórz adres nowego serwera** (`https://….workers.dev`). Zobaczysz tam dwa adresy do skopiowania:
    - URI przekierowania: dodaj go w [kliencie Google](https://console.cloud.google.com/auth/clients) i kliknij **Zapisz**,
@@ -84,7 +86,7 @@ Twoja kopia nie aktualizuje się sama. Gdy wyjdzie nowa wersja, Claude Ci o tym 
 | „old Fitbit account” | Wyloguj się z aplikacji Fitbit / Google Health na telefonie i zaloguj ponownie przez *Continue with Google*. |
 | „Missing permission” | Rozłącz connector w Claude, połącz ponownie i zaznacz wszystkie zgody. |
 | „access expired or was revoked” | Połącz connector ponownie (lokalnie: uruchom `setup` jeszcze raz). |
-| `client_user_mismatch` | Aplikacja osobista działa tylko dla konta, które ją utworzyło. |
+| `client_user_mismatch` | Aplikacja osobista działa tylko dla konta, które ją utworzyło. Połącz ponownie i wybierz to konto. |
 | Wdrożenie się nie udaje: brak subdomeny `workers.dev` | W panelu Cloudflare wdróż raz *Workers & Pages → Create → Hello World*, usuń go i spróbuj ponownie. |
 | Brak danych z dzisiaj | Zsynchronizuj opaskę w aplikacji na telefonie. |
 | Złe godziny | Połącz connector ponownie albo dodaj sekret `TIME_ZONE`, np. `Europe/Warsaw`. |
