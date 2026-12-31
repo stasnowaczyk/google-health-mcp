@@ -67,7 +67,7 @@ async function accessToken(opts) {
   }
 }
 
-const serverInfo = { name: "google-health", version: "1.5.3" }; // x-release-please-version
+const serverInfo = { name: "google-health", version: "1.6.0" }; // x-release-please-version
 const updateNotice = createUpdateNotice({
   version: serverInfo.version,
   store: {

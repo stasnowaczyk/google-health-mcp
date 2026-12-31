@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.6.0](https://github.com/stasnowaczyk/google-health-mcp/compare/v1.5.3...v1.6.0) (2026-12-31)
+
+
+### Features
+
+* link to help and a bug report from the server's home page ([#32](https://github.com/stasnowaczyk/google-health-mcp/issues/32)) ([9ae1a12](https://github.com/stasnowaczyk/google-health-mcp/commit/9ae1a1290b05699f7f35fc2b8c18cd2ed60dcac6))
+* tell people when a newer version is available ([#29](https://github.com/stasnowaczyk/google-health-mcp/issues/29)) ([1e29975](https://github.com/stasnowaczyk/google-health-mcp/commit/1e29975ced0d75576c8f184c87a2b8ff43a86727))
+
+
+### Bug Fixes
+
+* clearer server setup and Google account choice ([#30](https://github.com/stasnowaczyk/google-health-mcp/issues/30)) ([335f527](https://github.com/stasnowaczyk/google-health-mcp/commit/335f52772439c50e00ad36d1fc6d22eb48d27dab))
+* clearer setup steps and error messages for newcomers ([#33](https://github.com/stasnowaczyk/google-health-mcp/issues/33)) ([903014b](https://github.com/stasnowaczyk/google-health-mcp/commit/903014b527a8b3fb0eeb86159dde9f28906374b2))
+
 ## [1.5.3](https://github.com/stasnowaczyk/google-health-mcp/compare/v1.5.2...v1.5.3) (2026-12-30)
 
 
